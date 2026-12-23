@@ -5,6 +5,7 @@ from pathlib import Path
 
 DEFAULT = Path(__file__).with_name("robot.toml")
 AXES = "XYZAB"          # firmware axis letter for each joint, base first
+BOARDS = ("esp32", "jackpot3")
 
 
 class ConfigError(ValueError):
@@ -26,7 +27,6 @@ class Joint:
     run_amps: float
     hold_amps: float
     home_speed: float
-    sensor_pin: str
 
     @property
     def lo(self):
@@ -78,6 +78,8 @@ def load(path=None):
             raise ConfigError(f"{j.name}: ratio, speed, accel and home_speed must be above 0")
         if not 0 < j.hold_amps <= j.run_amps <= 1.4:
             raise ConfigError(f"{j.name}: currents must satisfy 0 < hold <= run <= 1.4 A")
+    if robot.board.get("type") not in BOARDS:
+        raise ConfigError(f"board type must be one of: {', '.join(BOARDS)}")
     if sorted(j.home_order for j in joints) != [1, 2, 3, 4, 5]:
         raise ConfigError("home_order must use each of 1 to 5 once")
     if robot.gripper["max_us"] <= robot.gripper["min_us"]:

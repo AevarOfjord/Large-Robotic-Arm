@@ -92,8 +92,9 @@ def test_line_is_straight():
         assert t.tilt == pytest.approx(s.tilt)
 
 
-def test_firmware_config():
-    text = config_yaml(R)
+@pytest.mark.parametrize("board", config.BOARDS)
+def test_firmware_config(board):
+    text = config_yaml(R, board)
     lines = [l.strip() for l in text.splitlines()]
     pins = [l.split(": ")[1].split(":")[0].lower() for l in lines
             if "_pin: " in l and "NO_PIN" not in l]
@@ -105,7 +106,7 @@ def test_firmware_config():
     assert "positive_direction: true" in elbow and "limit_pos_pin: gpio.32:low" in elbow
     assert "mpos_mm: 135.000" in elbow and "max_travel_mm: 270.0" in elbow
     flipped = replace(R, joints=tuple(replace(j, reverse=True) for j in R.joints))
-    assert config_yaml(flipped).count(":low\n        disable_pin") == 5
+    assert config_yaml(flipped, board).count(":low\n        disable_pin") == 5
     assert PULLOFF >= 5
     # The board accepts at most ~20k steps/s comfortably.
     assert all(j.speed * 200 * 16 * j.ratio / 360 < 20000 for j in R.joints)
@@ -126,6 +127,18 @@ def test_calibration_keeps_the_far_limit():
     assert r.joints[0].lo == -170
 
 
-def test_committed_firmware_config_is_current():
-    committed = config.DEFAULT.parents[2] / "firmware" / "config.yaml"
-    assert committed.read_text() == config_yaml(R), "run: armctl firmware -o ../firmware/config.yaml"
+@pytest.mark.parametrize("board", config.BOARDS)
+def test_committed_firmware_config_is_current(board):
+    committed = config.DEFAULT.parents[2] / "firmware" / f"{board}.yaml"
+    assert committed.read_text() == config_yaml(R, board), f"run: armctl firmware --board {board} -o ../firmware/{board}.yaml"
+
+
+def test_esp32_pins_suit_their_job():
+    for line in config_yaml(R, "esp32").splitlines():
+        key, _, pin = line.strip().partition(": gpio.")
+        if not pin:
+            continue
+        n = int(pin.split(":")[0])
+        assert n not in (0, 1, 2, 3, 5, 12, 15) and not 6 <= n <= 11, line
+        if n in (34, 35, 36, 39):           # these can only read
+            assert key.startswith(("limit", "safety")), line

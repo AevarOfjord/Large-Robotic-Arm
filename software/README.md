@@ -21,8 +21,8 @@ armctl run --connect sim
 Set up the board first, as described in [electronics](../electronics/README.md).
 
 ```
-armctl run                              # USB
 armctl run --connect fluidnc.local      # Wi-Fi
+armctl run                              # USB, see the power note in the electronics guide
 ```
 
 1. Fold the arm back onto its rests, then switch it on.
@@ -49,7 +49,7 @@ arm.park()
 
 ## Change the arm
 
-[`armctl/robot.toml`](armctl/robot.toml) holds the gear ratios, lengths, limits, speeds, currents and pins. After changing it, run `armctl firmware -o ../firmware/config.yaml` and upload that file to the board.
+[`armctl/robot.toml`](armctl/robot.toml) holds the gear ratios, lengths, limits, speeds, currents and the board type. After changing it, run `armctl firmware -o ../firmware/esp32.yaml` and upload that file to the board as `config.yaml`. On a plain ESP32 the currents are set by a screw on each driver, and the command prints the voltages.
 
 To calibrate, home the arm and move a joint to 0. If it is really at 2 degrees, add 2 to its `home_angle`, regenerate and upload.
 
