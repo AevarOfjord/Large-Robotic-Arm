@@ -1,99 +1,73 @@
 # Large Robotic Arm
 
-A 3D-printed robotic arm built around a Bambu Lab A1, five 17HS4401 NEMA 17 steppers and a 12 V supply.
+An enclosed 3D-printed robotic arm for a Bambu Lab A1, driven by five 17HS4401 NEMA 17 steppers on a 12 V supply.
 
-**Status:** the shoulder joint is designed and ready for a test print. Nothing has been printed yet. The rest of the arm is a layout only.
+**Status:** designed and checked in CAD. Nothing has been printed yet, so real fit, strength, play and lifting power are unknown. Print the fit coupon and build the shoulder first.
 
-![Shoulder joint](docs/shoulder.png)
+![The arm](docs/arm.png)
 
-## The plan
-
-Five motors give five joints: base turn, shoulder, elbow, wrist tilt and wrist roll. The gripper needs a small hobby servo.
-
-![Arm layout](docs/arm-layout.png)
-
-Estimated payload with the arm straight out and level, the worst case:
-
-| Reach from shoulder | Payload | Limited by |
+| Joint | Gearbox on the motor | Travel |
 |---|---|---|
-| 450 mm | 610 g | wrist |
-| 500 mm | 570 g | shoulder |
-| **550 mm (working target)** | **390 g** | shoulder |
-| 600 mm | 230 g | shoulder |
-| 650 mm | 90 g | shoulder |
+| Base turn | 25:1 planetary | ±170° |
+| Shoulder | 63:1 planetary | ±110° |
+| Elbow | 25:1 planetary | ±135° |
+| Wrist tilt | 5:1 planetary | ±100° |
+| Wrist roll | direct drive | ±150° |
+| Gripper | MG90S servo | 0 to 40 mm |
 
-These come from `cad/sizing.py`. They assume each motor gives 0.25 Nm while turning slowly on 12 V (it holds 0.42 Nm at standstill), and that the gears are 85% efficient. The shoulder test below replaces both guesses with a measurement.
+Every cable runs inside the body. The controller board fits in the base.
 
-## Why plain gears
-
-In [How To Mechatronics' tests](https://howtomechatronics.com/how-it-works/what-is-the-best-3d-printed-drive-for-your-next-robotic-project/) a printed cycloidal drive wore out after about 2 hours, while printed planetary gears kept running and reached about 90% efficiency. The shoulder uses ordinary spur gears instead of planetary ones because the 182 mm final gear keeps tooth loads low and hides most of the play. Designed play is 0.2° at the joint, about 2 mm at 550 mm reach. Print error will add to that.
-
-## Build the shoulder test
-
-### 1. Print the fit coupon first
-
-Print `stl/fit_coupon.stl` and try your parts in it. A 608 bearing should press in by hand, an M4 nut should drop into the hexagon, and the motor shaft should slide into the D-shaped hole. If something is off, change `B_FIT`, `NUT4` or the 5.15 mm bore in `cad/shoulder.py` and rerun it.
-
-Check that the motor shaft has a flat side and sticks out at least 22 mm from the motor face.
-
-### 2. Print the parts
-
-0.2 mm layers, 0.4 mm nozzle, no supports, files already the right way up.
-
-| File | Qty | Material | Walls | Infill |
+| | [Back](docs/arm-back.png) | [Inside](docs/arm-inside.png) | [Parked](docs/arm-parked.png) | [Shoulder gearbox](docs/gearbox.png) |
 |---|---|---|---|---|
-| motor_pinion, mid_gear | 1 each | PETG | 6 | 100% |
-| output_gear | 1 | PETG or PLA | 5 | 30% |
-| plate_a (holds the motor) | 1 | PETG, the motor runs hot enough to soften PLA | 4 | 30% |
-| plate_b, base, test_lever | 1 each | PETG or PLA | 4 | 30% |
-| brace_x2 | 2 | PETG or PLA | 4 | 30% |
-| spacer_a, spacer_mid, spacer_b | 1 each | PETG or PLA | 4 | 100% |
 
-### 3. Hardware
+## What it should lift
 
-| Item | Qty | Where |
-|---|---|---|
-| 608 bearing (8x22x7) | 4 | 2 in the plates, 2 in the output gear and lever |
-| M8x100 bolt, nut, 2 washers | 1 | shoulder axis |
-| M8x90 bolt, lock nut, 1 washer | 1 | middle gear |
-| M4x35 bolt | 6 | output gear to lever |
-| M4x25 bolt | 14 | 8 braces, 6 base |
-| M4 nut | 20 | all M4 bolts |
-| M3x6 cap screw | 4 | motor |
-| M3x8 cap screw and nut | 1 | motor pinion |
-| M5 screws or clamps | 4 | base to bench |
-
-### 4. Assemble
-
-1. Press bearings into both plates, the output gear and the wide end of the lever.
-2. Bolt the output gear to the lever with the M4x35 bolts, with `spacer_mid` between their bearings.
-3. Bolt the motor to plate A, with the motor on the side with the square pocket.
-4. Slide the pinion onto the shaft from the inside, gear end first. Tighten its M3x8 against the flat.
-5. Lay plate A motor side down. Put the M8 washer on its lower bearing and `spacer_a` over the upper hole.
-6. Lower the middle gear and the output gear in together so the teeth engage. Add `spacer_b`.
-7. Add the braces, then plate B, then both M8 bolts. The middle gear's bolt turns with the gear.
-8. Bolt on the base and turn the big gear by hand. It should move smoothly. Then grease the teeth.
-
-### 5. Test
-
-Clamp the base down. The lever has holes 100 mm and 180 mm from the axis. Hang weights from the 180 mm hole with the lever level.
-
-| Weight at 180 mm | Torque at the shoulder |
+| Distance from shoulder, arm level | Estimated payload |
 |---|---|
-| 1 kg | 1.8 Nm |
-| 3 kg | 5.3 Nm |
-| 4.2 kg | 7.4 Nm, what the 550 mm arm needs |
+| 550 mm, fully stretched | 330 g |
+| 444 mm | 350 g |
+| 333 mm | 390 g |
 
-Record the most it lifts slowly without skipping steps, and the play at the lever tip.
+The elbow is the limit. These are calculated by `cad/sizing.py`, not measured. They assume 0.22 Nm per moving motor and 80% gearbox efficiency at the shoulder and elbow. The [shoulder test](docs/build-guide.md#2-build-and-test-the-shoulder-first) checks both guesses.
 
-**Safety.** The joint falls when motor power goes off, because these gears turn backwards easily. Support the weight before you cut power and keep hands out of the gears. Cover the supply's mains terminals, and put a fuse on the 12 V side, because a 30 A supply can start a fire in thin wire. Power off before you unplug a motor from its driver.
+The arm weighs about 5.7 kg, of which about 3.4 kg is printed.
+
+## Why planetary gearboxes
+
+They bolt straight onto the motors and fit inside a closed body. In [How To Mechatronics' tests](https://howtomechatronics.com/how-it-works/what-is-the-best-3d-printed-drive-for-your-next-robotic-project/), printed planetary gears kept running while a printed cycloidal drive wore out after about 2 hours.
+
+Wrist roll has no gearbox because it carries almost no load.
+
+## Build it
+
+- [Build guide](docs/build-guide.md): what to buy, how to print, assembly, first test
+- [Print list](docs/print-list.csv): every file with quantity, walls, infill and weight
+- [`electronics/`](electronics/), [`firmware/`](firmware/) and [`software/`](software/): wiring, controller setup and the control app. These arrive with [pull request 2](https://github.com/AevarOfjord/Large-Robotic-Arm/pull/2).
+
+## Safety
+
+- **The arm falls when motor power goes off.** These gearboxes turn backwards easily. Park the arm or hold it before you cut power.
+- **Cover the mains terminals** on the 12 V supply, and fuse the 12 V side. A 30 A supply can set thin wire on fire.
+- **Switch off before unplugging a motor.** Doing it live can destroy the driver.
+- Keep fingers out of the elbow and shoulder while the arm is powered.
 
 ## Change the design
 
 ```
 pip install -r requirements.txt
-python cad/shoulder.py   # writes stl/ and step/
-python cad/check.py      # gear mesh, collisions, lever swing, print bed size
-python cad/sizing.py     # payload against reach
-python cad/render.py     # pictures
+cd cad
+python build.py            # builds every part; the rest read its output
+python planet_check.py     # gear teeth through a full mesh cycle
+python check.py static     # assembled collisions
+python check.py sweep      # every joint over its travel, and the parked pose
+python check.py stops      # end stops block where they should
+python check.py planner 300  # poses the control software allows; needs software/
+python check_grip.py       # servo fit and jaw travel
+python export.py           # writes stl/, step/ and docs/print-list.csv
+python sizing.py           # weight and payload
+python render.py           # pictures; on a machine with no screen: xvfb-run -a python render.py
 ```
+
+Fits are at the top of `cad/shapes.py`. Gear sizes are in `cad/actuator.py`. Lengths and joint travel are at the top of `cad/arm.py`.
+
+The checks do not cover every combination of joint angles. In 100 random poses, 9 had the forearm or hand touching the base, so the control software keeps them apart. `check.py planner` tests that rule against the real shapes.

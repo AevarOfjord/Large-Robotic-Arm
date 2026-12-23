@@ -1,113 +1,121 @@
-"""Checks the shoulder: gear mesh through a full tooth cycle, part collisions, bed fit."""
+"""Collision checks on the cached meshes. Run build.py first.
+
+static : every pair of parts in the straight-up pose
+sweep  : each joint alone, limit to limit, then the parked pose and random poses
+stops  : each joint is free up to its hard stop and blocked just past it
+planner: random poses the control software allows, half of them right at the edge
+         of what it allows. Needs ../software, or its path as a third argument.
+"""
+import random
 import sys
 from pathlib import Path
+import manifold3d as mf
 import numpy as np
 import trimesh
-import shoulder as s
-from gears import gear, place
+from arm import LIMITS, travel
+from assembly import frames
 
-bad = 0
-
-
-def report(ok, msg):
-    global bad
-    bad += not ok
-    print(("ok   " if ok else "FAIL ") + msg)
+B = Path(__file__).parent.parent / "build"
+# parts that are meant to be pressed or screwed into each other
+PRESS = [("pin", "carrier"), ("grip_pinion", "jaw"), ("roll_hub", "roll_motor")]
 
 
-def mesh(z_a, m, z_b, deg_a, deg_b, c, direction, name):
-    """Turn the pair together; b must never overlap a, and must have small play."""
-    a, b = gear(z_a, m, s.SHIFT, s.THIN), gear(z_b, m, -s.SHIFT, s.THIN)
-    x, y = c * np.cos(np.radians(direction)), c * np.sin(np.radians(direction))
-    worst, plays = 0, []
-    for f in np.linspace(0, 1, 25):
-        da = deg_a + f * 360 / z_a
-        db = deg_b - f * 360 / z_b
-        A = place(a, da)
-        worst = max(worst, A.intersection(place(b, db, x, y)).area)
-        hit = []
-        for sg in (1, -1):
-            lo, hi = 0, 2.0
-            for _ in range(16):
-                mid = (lo + hi) / 2
-                if A.intersection(place(b, db + sg * mid, x, y)).area > 1e-4:
-                    hi = mid
-                else:
-                    lo = mid
-            hit.append(lo)
-        plays.append(sum(hit))
-    report(worst < 1e-3, f"{name}: worst tooth overlap {worst:.5f} mm2 over one tooth cycle")
-    report(0.01 < min(plays) and max(plays) < 0.6,
-           f"{name}: free play {min(plays):.3f} to {max(plays):.3f} deg at the larger gear")
-    return max(plays)
+def load():
+    P = {}
+    for f in sorted(B.glob("*.ply")):
+        g, n = f.stem.split("__")
+        t = trimesh.load(f, process=False)
+        t.merge_vertices(digits_vertex=5)
+        m = mf.Mesh64(np.asarray(t.vertices, float), np.asarray(t.faces, np.uint64))
+        m.merge()
+        P[n] = (g, mf.Manifold(m))
+    return P
 
 
-p2 = mesh(s.Z3, s.M2, s.Z4, s.MID_DEG, s.OUT_DEG, s.C2, 90, "stage 2")
-p1 = mesh(s.Z1, s.M1, s.Z2, s.PIN_DEG, s.MID_DEG, s.C1, 180, "stage 1")
-total = p2 + p1 * s.Z3 / s.Z4
-print(f"     designed backlash at the joint {total:.2f} deg = {total*60:.0f} arcmin")
-
-parts = s.parts()
-b608 = lambda z, at: s.cyl(21.98, z, z + 7, at).cut(s.cyl(8, z, z + 7, at))
-hw = {"bearing_mid_a": b608(-7, s.MID), "bearing_mid_b": b608(s.GAP, s.MID),
-      "bearing_out_a": b608(s.G2[0], (0, 0)), "bearing_out_b": b608(s.LINK[1] - 7, (0, 0)),
-      "bolt_out": s.cyl(8, -12, s.GAP + 12), "bolt_mid": s.cyl(8, -9, s.GAP + 9, s.MID),
-      "washer_mid": s.cyl(16, 0, 1.6, s.MID).cut(s.cyl(8.4, 0, 1.6, s.MID)),
-      "motor_body": s.cq.Workplane("XY", origin=(*s.MOTOR, -46)).rect(42.3, 42.3).extrude(40)
-      .union(s.cyl(22, -6, -4, s.MOTOR))}
-fixed = {**parts, **hw}
-moving = {"output_gear", "test_lever"}
-
-
-def vol(a, b):
-    try:
-        r = a.intersect(b)
-        return sum(x.Volume() for x in r.solids().vals())
-    except Exception as e:
-        return float("nan")
+def hits(P, F, across_only=False, names=None, tol=0.5):
+    W = {n: (g, m.transform(F[g][:3])) for n, (g, m) in P.items() if names is None or n in names}
+    BB = {n: np.array(m.bounding_box()) for n, (g, m) in W.items()}
+    N, out = list(W), []
+    for i, a in enumerate(N):
+        for b in N[i + 1:]:
+            if across_only and W[a][0] == W[b][0]:
+                continue
+            if any(x in a and y in b or x in b and y in a for x, y in PRESS):
+                continue
+            A, C = BB[a], BB[b]
+            if (A[:3] > C[3:]).any() or (C[:3] > A[3:]).any():
+                continue
+            v = (W[a][1] ^ W[b][1]).volume()
+            if v > tol:
+                out.append((a, b, round(v, 1)))
+    return out
 
 
-names = list(fixed)
-for i, (dx, dy) in enumerate([(-15.5, -15.5), (-15.5, 15.5), (15.5, -15.5), (15.5, 15.5)]):
-    at = (s.MOTOR[0] + dx, s.MOTOR[1] + dy)
-    fixed[f"motor_screw_{i}"] = s.cyl(5.5, -3.3, -0.3, at)
-names = list(fixed)
-hits = []
-for i, a in enumerate(names):
-    ba = fixed[a].val().BoundingBox()
-    for b in names[i + 1:]:
-        bb = fixed[b].val().BoundingBox()
-        if (ba.xmin > bb.xmax or bb.xmin > ba.xmax or ba.ymin > bb.ymax or
-                bb.ymin > ba.ymax or ba.zmin > bb.zmax or bb.zmin > ba.zmax):
-            continue
-        v = vol(fixed[a], fixed[b])
-        if not v < 0.5:
-            hits.append((a, b, round(v, 2)))
-report(not hits, f"static collisions between {len(names)} parts: {hits or 'none'}")
-
-free = []
-others = {k: v for k, v in fixed.items() if k not in moving and not k.startswith(("spacer", "bearing_out", "bolt_out"))}
-for d in range(-180, 180, 5):
-    L = parts["test_lever"].rotate((0, 0, 0), (0, 0, 1), d)
-    if all(vol(L, o) < 0.5 for o in others.values()):
-        free.append(d)
-# contiguous range around straight up (+90)
-lo = hi = 90
-while lo - 5 in free:
-    lo -= 5
-while (hi + 5 if hi + 5 < 180 else hi + 5 - 360) in free and hi < 270:
-    hi += 5
-report(hi - lo >= 180, f"lever sweeps freely from {lo} to {hi} deg (0 = level, 90 = up)")
-
-g = 0
-for f in sorted((Path(__file__).parent.parent / "stl").glob("*.stl")):
-    t = trimesh.load(f)
-    e = t.extents
-    mass = t.volume / 1000 * 1.27
-    n = 2 if "x2" in f.name else 1
-    g += mass * n
-    n_bodies = len(t.split(only_watertight=False))
-    report(t.is_watertight and n_bodies == 1 and max(e[0], e[1]) <= 240 and e[2] <= 250,
-           f"{f.name}: {e[0]:.0f}x{e[1]:.0f}x{e[2]:.0f} mm, closed mesh, {mass:.0f} g if solid")
-print(f"     total {g:.0f} g if 100% solid")
-sys.exit(bool(bad))
+if __name__ == "__main__":
+    mode = sys.argv[1]
+    P = load()
+    bad = 0
+    if mode == "static":
+        h = hits(P, frames())
+        bad += len(h)
+        print("static:", *(h or ["no collisions between", len(P), "parts"]), sep="\n  " if h else " ")
+    # gear internals do not change with pose, so later modes use shells and structure
+    shell = [n for n in P if not any(k in n for k in ("planet", "pin", "sun", "spacer", "bearing", "carrier1", "gearbox"))
+             or n in ("grip_pinion", "tilt_carrier1", "tilt_gearbox")]
+    if mode == "sweep":
+        for j, (a, b) in LIMITS.items():
+            seen = {}
+            for q in np.linspace(a, b, 19):
+                for x, y, v in hits(P, frames(**{j: q}), True, shell):
+                    seen.setdefault((x, y), []).append((round(q), v))
+            bad += len(seen)
+            print(f"{j} {a}..{b}:", seen or "free")
+        for name, pose in {"parked": dict(shoulder=-110, elbow=135, wrist=-100, roll=-150),
+                           "parked on stops": dict(shoulder=-118, elbow=143, wrist=-108, roll=-150)}.items():
+            h = hits(P, frames(**pose), True, shell, 1.0)
+            bad += len(h)
+            print(f"{name}:", h or "free")
+    if mode == "stops":
+        for j in LIMITS:
+            lo, hi = travel(j)
+            for q, want in ((lo + 0.6, 0), (hi - 0.6, 0), (lo - 2, 1), (hi + 2, 1)):
+                h = hits(P, frames(**{j: q}), True, shell, 0.5)
+                ok = bool(h) == bool(want)
+                bad += not ok
+                print("ok  " if ok else "FAIL", j, f"{q:+.1f}", h or "free")
+    if mode == "random":
+        rng = random.Random(1)
+        n = int(sys.argv[2]) if len(sys.argv) > 2 else 200
+        blocked = []
+        big = [n_ for n_ in shell if n_ not in ("base_stop", "floor", "rear_panel")]
+        for _ in range(n):
+            q = {j: rng.uniform(*LIMITS[j]) for j in ("shoulder", "elbow", "wrist", "roll")}
+            h = hits(P, frames(**q), True, big, 1.0)
+            if h:
+                blocked.append((q, h))
+        print(f"random poses: {len(blocked)} of {n} touch")
+        for q, h in blocked[:12]:
+            print("  ", {k: round(v) for k, v in q.items()}, h[:3])
+    if mode == "planner":
+        n, seed = int(sys.argv[2]), int(sys.argv[4]) if len(sys.argv) > 4 else 1
+        sys.path.insert(0, sys.argv[3] if len(sys.argv) > 3 else str(Path(__file__).parent.parent / "software"))
+        from armctl import config
+        from armctl.kinematics import Kinematics
+        from armctl.planner import Planner
+        robot = config.load()
+        ok = lambda q: Planner(robot, Kinematics(robot)).problem(q) is None
+        rng = random.Random(seed)
+        pick = lambda want: next(q for q in iter(lambda: [rng.uniform(*LIMITS[j]) for j in LIMITS], None) if ok(q) == want)
+        for i in range(n):
+            q = pick(True)
+            if i % 2:                       # walk to the edge of the allowed region
+                r = pick(False)
+                for _ in range(12):
+                    m = [(x + y) / 2 for x, y in zip(q, r)]
+                    q, r = (m, r) if ok(m) else (q, m)
+            h = hits(P, frames(**dict(zip(LIMITS, q))), True, shell, 1.0)
+            if h:
+                bad += 1
+                print("  ", "edge" if i % 2 else "open", [round(v, 1) for v in q], h[:3])
+        print(f"poses the software allows: {bad} of {n} touch")
+    sys.exit(bool(bad))

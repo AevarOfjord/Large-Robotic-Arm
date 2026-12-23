@@ -1,0 +1,164 @@
+# Build guide
+
+Nothing here has been built yet. The order and screw lengths come from the CAD model, so check each step dry before you tighten or glue.
+
+## 1. Print the fit coupon
+
+Print `stl/0-test-first/fit_coupon.stl` in the PETG you will use for the arm, then try your real parts in it.
+
+| Feature | Should feel like | If not, change in `cad/shapes.py` |
+|---|---|---|
+| Big round pocket: 6810 bearing | presses in by hand | `FIT_BEARING` |
+| D-shaped hole: motor shaft | firm push | `SHAFT`, `SHAFT_FLAT` |
+| Tight 5 mm hole: steel pin | needs a tap or a clamp | `PIN_PRESS` |
+| Loose 5 mm hole: steel pin | spins freely, no wobble | `PIN_RUN` |
+| Two holes: M3 screw | one cuts its own thread, one is clearance | `TAP3`, `M3` |
+| Two wider holes: M3 and M4 inserts | insert sits on top, then melts in | `INSERT3`, `INSERT4` |
+| Small shallow pocket: 6x3 magnet | push fit | `MAG` in `cad/arm.py` |
+| Notched pocket: A3144 sensor | lies flush | `hall_pocket` in `cad/arm.py` |
+
+After a change, run `build.py` and `export.py` again.
+
+Check that your motor shafts have a flat and stick out about 24 mm.
+
+## 2. Build and test the shoulder first
+
+The shoulder carries the most load, so prove it before printing the rest. It needs about 1 kg of plastic, one motor, two 6810 bearings, and all these parts are used in the finished arm.
+
+Print the `shoulder_*` files from `1-gearboxes` and `3-shoulder`, one `journal_sleeve_6810`, `bearing_spacer_6810_shoulder`, `turret` and `upper_link`.
+
+1. Build the shoulder gearbox (section 5) and screw it into the turret (section 7, steps 3 and 4).
+2. Clamp the turret's flat bottom to a bench so that the arm can swing clear of the edge.
+3. Bolt on the upper link and hang weight from the centre of its elbow end, 205 mm from the axis.
+4. Start with the link level and lift slowly at 1.1 A. Stay clear of the weight.
+
+| Weight at 205 mm | Same as |
+|---|---|
+| 1 kg | a first try |
+| 3.8 kg | the finished arm straight out, empty |
+| 4.7 kg | the finished arm straight out with 330 g |
+
+Write down the most it lifts without skipping, and how far the end moves by hand with the motor holding. If it cannot lift 3.8 kg, stop there. The arm needs changes before you print more.
+
+## 3. Buy
+
+Motors and the 12 V supply are left out because you have them. The controller, wiring and power parts are listed in `electronics/`.
+
+| Item | Qty | Where |
+|---|---|---|
+| 6810 bearing, 50x65x7 | 6 | base, shoulder, elbow |
+| 6806 bearing, 30x42x7 | 3 | 2 wrist tilt, 1 wrist roll |
+| Steel dowel pin 5x15 | 9 | first gear stage |
+| Steel dowel pin 5x20 | 18 | 12 last gear stage, 6 outputs |
+| Magnet 6x3 mm | 5 | home sensors |
+| A3144 hall sensor | 5 | home sensors |
+| MG90S metal-gear servo | 1 | gripper |
+| M4 heat-set insert | 24 | 18 outputs, 6 turret |
+| M3 heat-set insert | 14 | 4 tilt output, 4 roll hub, 6 floor |
+| M4x16 cap screw | 18 | outputs |
+| M4x12 cap screw | 6 | turntable to turret |
+| M3x5 | 3 | tilt motor cover |
+| M3x6 | 24 | 20 motors, 4 tilt collar |
+| M3x8 | 17 | 6 floor, 4 upper link underside, 4 gripper, 3 rear panel |
+| M3x8 set screw, no head | 1 | roll hub |
+| M3x10 | 13 | 8 upper cover, 4 gripper lid, 1 base stop |
+| M3x10 countersunk | 4 | wrist body |
+| M3x12 | 48 | 6 shoulder gearbox, 7 shoulder cap, 7 elbow cap, 7 tilt cap, 6 deck, 9 turret back, 6 end stops |
+| M3x16 | 7 | forearm halves |
+| M3x25 | 10 | 6 tilt gearbox, 4 wrist nose |
+| M3x30 | 12 | base and elbow gearboxes |
+| M3 nut | 1 | roll hub |
+| M5 screw | 4 | floor to bench |
+| Plastic-safe grease | small tube | gears |
+
+All M3 and M4 screws are cap head unless noted. Use the servo's own screws for the servo and pinion. Buy a few spare inserts and screws.
+
+## 4. Print
+
+Print everything in PETG, 0.2 mm layers, 0.4 mm nozzle. The motors run hot enough to soften PLA. Files are already the right way up.
+
+- [`print-list.csv`](print-list.csv) gives quantity, walls and infill for each file. A number after `_x` in the name is also the quantity.
+- Only `wrist_body`, `grip_body` and `jaw` need supports.
+- `upper_link` and `upper_cover` take up 250x250 mm diagonally. Turn the brim off, or they will not fit the 256 mm bed.
+- The estimate is 3.4 kg of plastic, so plan for four 1 kg spools.
+
+Melt the M3 and M4 inserts in before assembly: 6 M4 in each large output, 6 M4 in the turret floor, 4 M3 in the wrist output, 4 M3 in the roll hub and 6 M3 in the floor tabs. Glue a magnet into each of the five round pockets: turntable underside, both lugs on the upper link, wrist nose underside and the back of the roll hub.
+
+**Check magnet direction first.** An A3144 reacts to one pole only. Hold the magnet to a powered sensor and mark the side that switches it. That side must face the sensor.
+
+## 5. Gearboxes
+
+Build four: base, shoulder, elbow, wrist tilt. The wrist one has a single stage, so skip step 4.
+
+![Shoulder gearbox, exploded](gearbox.png)
+
+1. Screw the motor to the back of the housing with 4 M3x6 from inside.
+2. Push the small sun gear onto the shaft, lined up with the flat.
+3. Press the steel pins into the carriers so they stick out on the flat side, away from the gear or shaft. Use 5x15 for the first carrier and 5x20 for the output, including the wrist's.
+4. Grease the three first-stage planets and stand them in the housing around the sun, evenly spaced. Lower the first carrier so its pins go into them. The gear on top of it drives the next stage.
+5. Push the bearings into the cap from the gear side: bearing, spacer, bearing. Push the output through them from the same side. The shoulder's spacer is the thicker one.
+6. Grease the last three planets and stand them around the driving gear in the same way.
+7. Lower the cap and output onto the housing so the pins go into the planets. Turn the output a little until everything seats without force.
+8. Screw the cap down: M3x12 for the shoulder, M3x30 for base and elbow, M3x25 for the wrist.
+9. Turn the output slowly by hand through a full turn. It should feel even. If it binds, raise `THIN` in `cad/shapes.py` and reprint the gears.
+
+The caps are different: `deck` for the base, `shoulder_cap`, `elbow_cap` and `tilt_cap`. The housings differ too: `medium_gearbox_base` and `medium_gearbox_elbow`.
+
+## 6. Base
+
+1. Before you build the base gearbox, screw the base stop to the deck from below with 1 M3x10 and glue in the base sensor.
+2. Bolt the floor to the bench with 4 M5 screws. Fit the board, fan and converter.
+3. Fit the power socket, switch and USB socket to the rear panel, and the stop button to the front of the shell.
+4. Lower the shell onto the floor and screw it in from the sides with 6 M3x8.
+5. Wire the base, then lower the deck and gearbox in and fix it with 6 M3x12 from the top.
+6. Screw on the rear panel with 3 M3x8.
+
+## 7. Turret and shoulder
+
+1. Bolt the turntable to the turret from underneath with 6 M4x12. You cannot reach these screws later.
+2. Put a journal sleeve on the base output. Set the turntable on it, tap in 2 dowels, and fit 6 M4x16 from inside the turret.
+3. Glue the sensor into the shoulder cap and lay its lead in the groove. Screw on the shoulder stop with 3 M3x12.
+4. Slide the shoulder gearbox into the turret from the front and fix the cap with 7 M3x12.
+5. Leave the turret back off until the cables are in.
+
+## 8. Upper arm
+
+1. Screw the belly plate to the underside of the upper link with 4 M3x8.
+2. Put a journal sleeve on the shoulder output, then the link. Tap in 2 dowels and fit 6 M4x16.
+
+## 9. Forearm
+
+1. Fit the elbow stop and sensor to the elbow cap as at the shoulder. Screw the elbow gearbox into `fore_upper` with 7 M3x12.
+2. Put the wrist gearbox into `fore_lower` and fix its cap with 7 M3x12.
+3. Glue the wrist sensor into the post on the tilt collar. Screw the collar on with 4 M3x6.
+4. Join the forearm halves with 7 M3x16, with the motor leads inside.
+5. Slide the round cover over the wrist motor and fix it with 3 M3x5 from the side.
+6. Put a journal sleeve on the elbow output and bolt it to the upper link with 2 dowels and 6 M4x16.
+
+## 10. Wrist and gripper
+
+1. Put the small journal sleeve on the wrist output. Bolt on the wrist body from inside with 4 countersunk M3x10.
+2. Glue the roll sensor into the motor flange. Bolt the last motor to the flange with 4 M3x6 and slide it into the wrist body.
+3. Put the M3 nut in the roll hub, push the hub onto the shaft and tighten its M3x8 set screw against the flat.
+4. Run the servo lead through the gripper body and hub, out of the hub's side and back through the slot in the flange. The plug is wider than the hole, so slip the pins out of it first.
+5. Press the third 6806 into the nose. Slide the nose over the hub and fix it with 4 M3x25.
+6. Screw the gripper body to the hub with 4 M3x8. Do this before the servo goes in, because the servo covers the screws.
+7. Fit the servo. **Before you press on the pinion, find out which way it turns.** Send 1000 µs, then 2000 µs. Looking at the shaft, it should turn counter-clockwise. If it turns clockwise, stop: the jaws would open and close the wrong way round.
+8. Set the servo to 1000 µs. Press on the pinion and fit the jaws closed, then the lid with 4 M3x10.
+
+## 11. Cables
+
+Cables loop in a hidden ring-shaped space at each joint. Leave about 200 mm of slack at the base and 120 mm at the shoulder and elbow.
+
+1. Run everything from the forearm through the slot at the elbow, along the upper link, through the shoulder slot and trough, and down through the turntable.
+2. With power off, swing each joint gently from stop to stop. Nothing should pull tight or pinch.
+3. Fit the upper cover with 8 M3x10 and the turret back with 9 M3x12.
+4. Push in the printed plugs to hide the screws: 17 large, 7 small.
+
+## 12. First power-up
+
+1. Support the arm by hand or with a strap.
+2. Follow the first power-up steps in `electronics/`, one motor at a time.
+3. Check that each joint moves the right way and that its home sensor trips before the hard stop.
+4. Move slowly and without a load until every joint has homed several times.
+5. Park the arm before you switch off. It sags about 8° onto its stops.
