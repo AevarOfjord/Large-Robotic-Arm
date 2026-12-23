@@ -122,6 +122,16 @@ def screw_report():
         if hit:
             b2 += 1
             print("FAIL", n, "|", "overlaps", hit)
+    for n, i in I.items():          # an insert may only melt into its own part, with plastic all round it
+        if i.kind != "insert":
+            continue
+        hit = {a: round(vol(S[n], m), 1) for a, m in near(allm, S[n]) if a not in (n, i.into) and I.get(a, i).kind not in ("screw", "countersunk") and vol(S[n], m) > 0.3}
+        o, l = hw.INSERT[i.size]
+        wall = world(ring(o + 2.4, o + 0.3, 0.3, l - 0.3), i.group, i.m)
+        around = vol(wall, P[i.into]) / wall.volume()
+        if hit or around < 0.97:
+            b2 += 1
+            print("FAIL", n, "|", f"overlaps {hit};" if hit else "", f"{around:.0%} of the 1 mm round it is plastic")
     print(f"other bought parts: {len(names)} checked, {b2} with a problem")
     return bad + b2
 

@@ -118,7 +118,7 @@ def base_stop():
 
 
 R_T = 96.0
-TURRET_BOLTS = [(x, z) for x in (-60, 60) for z in (-58, -20, 18)]
+TURRET_BOLTS = [(x, z) for x in (-60, 60) for z in (-54, -18, 18)]
 
 
 def turntable():
@@ -626,7 +626,7 @@ def grip_body():
     return s
 
 
-GRIP_SCREWS = [(y, z) for y in (-31.6, -4.5, 4.5, 31.6) for z in (-22, 22)]
+GRIP_SCREWS = [(y, z) for y in (-31.6, -4.5, 4.5, 31.6) for z in (-21.9, 21.9)]
 
 
 def _rack_profile():

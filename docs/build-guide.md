@@ -1,6 +1,8 @@
 # Build guide
 
-Nothing here has been built yet. The order and screw lengths come from the CAD model, so check each step dry before you tighten or glue.
+Nothing here has been built yet. In the CAD model, every screw was checked for grip, seat and room for a straight driver, and every part was slid into place in this order without hitting anything. Real prints vary, so still try each step dry before you tighten or glue.
+
+Open `Large Robotic Arm` in Fusion while you build. Parts have the same names there as the print files, and you can hide covers to see where each screw goes.
 
 ## 1. Print the fit coupon
 
@@ -36,7 +38,7 @@ Print the `shoulder_*` files from `1-gearboxes` and `3-shoulder`, one `journal_s
 |---|---|
 | 1 kg | a first try |
 | 3.9 kg | the finished arm straight out, empty |
-| 4.6 kg | the finished arm straight out with 260 g |
+| 4.6 kg | the finished arm straight out with 250 g |
 
 Write down the most it lifts without skipping, and how far the end moves by hand with the motor holding. Then leave 3.9 kg hanging level for an hour and look for cracks, creep or a tilted output. If it cannot lift 3.9 kg, or anything cracks, stop there. The arm needs changes before you print more.
 
@@ -56,20 +58,20 @@ Motors and the 12 V supply are left out because you have them. The controller, w
 | A3144 hall sensor | 5 | home sensors |
 | MG90S metal-gear servo | 1 | gripper |
 | M4 heat-set insert | 24 | 18 outputs, 6 turret |
-| M3 heat-set insert | 14 | 4 tilt output, 4 roll hub, 6 floor |
+| M3 heat-set insert | 13 | 4 tilt output, 3 roll hub, 6 floor |
 | M4x20 cap screw | 12 | shoulder and elbow outputs |
 | M4 washer, 9 mm across | 12 | under the M4x20 |
 | M4x16 cap screw | 6 | base output |
 | M4x12 cap screw | 6 | turntable to turret |
 | M3x5 | 3 | tilt motor cover |
-| M3x6 | 24 | 20 motors, 4 tilt collar |
-| M3x8 | 13 | 6 floor, 4 gripper, 3 rear panel |
+| M3x6 | 20 | motors |
+| M3x8 | 18 | 6 floor, 4 tilt collar, 3 gripper, 3 rear panel, 2 controller board |
 | M3x8 set screw, no head | 1 | roll hub |
-| M3x10 | 13 | 8 upper cover, 4 gripper lid, 1 base stop |
+| M3x10 | 17 | 8 upper cover, 8 gripper lid, 1 base stop |
 | M3x10 countersunk | 4 | wrist body |
-| M3x12 | 35 | 6 shoulder gearbox, 7 shoulder cap, 7 tilt cap, 6 deck, 9 turret back |
+| M3x12 | 36 | 7 shoulder gearbox, 7 shoulder cap, 7 tilt cap, 6 deck, 9 turret back |
 | M3x16 | 21 | 7 elbow cap, 7 forearm halves, 7 end stops |
-| M3 washer, 7 mm across | 7 | forearm halves |
+| M3 washer, 7 mm across | 9 | 7 forearm halves, 2 controller board |
 | M3x25 | 10 | 6 tilt gearbox, 4 wrist nose |
 | M3x30 | 12 | base and elbow gearboxes |
 | M3 nut | 1 | roll hub |
@@ -88,7 +90,7 @@ Print everything in PETG with a 0.4 mm nozzle and 0.2 mm layers. **Four files ne
 - Measure your controller board before you print `base_shell`. The base motor's underside hangs 45 mm above the table, so nothing on the middle of the board may stand taller than about 30 mm above it.
 - The estimate is 4.2 kg of plastic, so plan for five 1 kg spools.
 
-Melt the M3 and M4 inserts in before assembly: 6 M4 in each large output, 6 M4 in the turret floor, 4 M3 in the wrist output, 4 M3 in the roll hub and 6 M3 in the floor tabs. Glue a magnet into each of the five round pockets: turntable underside, both lugs on the upper link, wrist nose underside and the back of the roll hub.
+Melt the M3 and M4 inserts in before assembly: 6 M4 in each large output, 6 M4 in the turret floor, 4 M3 in the wrist output, 3 M3 in the roll hub and 6 M3 in the floor tabs. Glue a magnet into each of the five round pockets: turntable underside, both lugs on the upper link, wrist nose underside and the back of the roll hub.
 
 **Check magnet direction first.** An A3144 reacts to one pole only. Hold the magnet to a powered sensor and mark the side that switches it. That side must face the sensor.
 
@@ -98,7 +100,7 @@ Build four: base, shoulder, elbow, wrist tilt. The wrist one has a single stage,
 
 ![Shoulder gearbox, exploded](gearbox.png)
 
-1. Screw the motor to the back of the housing with 4 M3x6 from inside.
+1. Screw the motor to the back of the housing with 4 M3x6 from inside. **The wrist housing is different**, because the screw heads cannot pass its gear teeth. Put the 4 screws in the motor first, about 3 turns each. Push the heads through the round ends of the slots from behind, turn the motor to the narrow ends, and tighten.
 2. Push the small sun gear onto the shaft, lined up with the flat.
 3. Press the steel pins into the carriers so they stick out on the flat side, away from the gear or shaft. Use 5x15 for every first carrier. For the outputs use 5x30 in the shoulder, 5x25 in the base and elbow, and 5x20 in the wrist. Push each pin right home, level with the far side of the disc.
 4. Grease the three first-stage planets and stand them in the housing around the sun, evenly spaced. Lower the first carrier so its pins go into them. The gear on top of it drives the next stage.
@@ -113,7 +115,7 @@ The caps are different: `deck` for the base, `shoulder_cap`, `elbow_cap` and `ti
 ## 6. Base
 
 1. Before you build the base gearbox, screw the base stop to the deck from below with 1 M3x10 and glue in the base sensor.
-2. Bolt the floor to the bench with 4 M5 screws. Fit the board, fan and converter.
+2. Bolt the floor to the bench with 4 M5 screws. Tuck one long edge of the board into the two slots, lower the other edge and hold it with 2 M3x8 and M3 washers. Fit the fan and converter.
 3. Fit the power socket, switch and USB socket to the rear panel, and the stop button to the front of the shell.
 4. Lower the shell onto the floor and screw it in from the sides with 6 M3x8.
 5. Wire the base, then lower the deck and gearbox in and fix it with 6 M3x12 from the top.
@@ -133,23 +135,24 @@ Put a journal sleeve on the shoulder output, then the link. Tap in 2 dowels and 
 
 ## 9. Forearm
 
-1. Glue the sensor into the elbow cap as at the shoulder, and screw on the elbow stop with 2 M3x16. Screw the elbow gearbox into `fore_upper` with 7 M3x16.
+1. Glue the sensor into the elbow cap as at the shoulder. Screw the elbow stop on with 2 M3x16 after the gearbox cap, because it covers one of the cap's screws. Screw the elbow gearbox into `fore_upper` with 7 M3x16.
 2. Put the wrist gearbox into `fore_lower` and fix its cap with 7 M3x12.
-3. Glue the wrist sensor into the post on the tilt collar. Screw the collar on with 4 M3x6.
+3. Glue the wrist sensor into the post on the tilt collar. Screw the collar on with 4 M3x8.
 4. Join the forearm halves with 7 M3x16 and M3 washers, with the motor leads inside.
 5. Slide the round cover over the wrist motor and fix it with 3 M3x5 from the side.
 6. Put a journal sleeve on the elbow output and bolt it to the upper link with 2 dowels, 6 M4x20 and M4 washers.
 
 ## 10. Wrist and gripper
 
-1. Put the small journal sleeve on the wrist output. Bolt on the wrist body from inside with 4 countersunk M3x10.
+1. Put the small journal sleeve on the wrist output. Bolt on the wrist body with 4 countersunk M3x10, dropped in and tightened through the 4 holes in its top. Push a `plug_wrist` into each hole.
 2. Glue the roll sensor into the motor flange. Bolt the last motor to the flange with 4 M3x6 and slide it into the wrist body.
 3. Put the M3 nut in the roll hub, push the hub onto the shaft and tighten its M3x8 set screw against the flat.
 4. Run the servo lead through the gripper body and hub, out of the hub's side and back through the slot in the flange. The plug is wider than the hole, so slip the pins out of it first.
-5. Press the third 6806 into the nose. Slide the nose over the hub and fix it with 4 M3x25.
-6. Screw the gripper body to the hub with 4 M3x8. Do this before the servo goes in, because the servo covers the screws.
+5. Press the third 6806 into the nose from behind. Slide the nose over the hub and fix it with 4 M3x25.
+6. Screw the gripper body to the hub with 3 M3x8, reaching through the holes in the servo deck. Do this before the servo goes in, because the servo covers the screws.
 7. Fit the servo. **Before you press on the pinion, find out which way it turns.** Send 1000 µs, then 2000 µs. Looking at the shaft, it should turn counter-clockwise. If it turns clockwise, stop: the jaws would open and close the wrong way round.
-8. Set the servo to 1000 µs. Press on the pinion and fit the jaws closed, then the lid with 4 M3x10.
+8. Set the servo to 1000 µs. Press on the pinion and fit the jaws closed.
+9. Slide the two lid halves in from the sides, behind the fingers, until they overlap in the middle. They are the same part, one turned over. Fit the 4 corner M3x10, open the jaws, then fit the 4 middle ones.
 
 ## 11. Cables
 
@@ -158,7 +161,7 @@ Cables loop in a hidden ring-shaped space at each joint. Leave about 200 mm of s
 1. Run everything from the forearm through the slot at the elbow, along the upper link, through the shoulder slot and trough, and down through the turntable.
 2. With power off, swing each joint gently from stop to stop. Nothing should pull tight or pinch.
 3. Fit the upper cover with 8 M3x10 and the turret back with 9 M3x12.
-4. Push in the printed plugs to hide the screws: 17 large, 7 small.
+4. Push in the printed plugs to hide the screws: 17 large and 7 small. The 4 thin wrist ones are already in.
 
 ## 12. First power-up
 

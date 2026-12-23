@@ -29,7 +29,7 @@ def load():
         n = n.rsplit("_x", 1)[0] if int(r["qty"]) > 1 else n
         grams[n] = float(r["grams_each"])
     alias = {"elbow_gearbox": "medium_gearbox_elbow", "base_gearbox": "medium_gearbox_base", "tilt_gearbox": "wrist_gearbox",
-             "jaw_a": "jaw", "jaw_b": "jaw"}
+             "jaw_a": "jaw", "jaw_b": "jaw", "grip_lid_a": "grip_lid", "grip_lid_b": "grip_lid"}
     kind = {"shoulder": "shoulder", "elbow": "medium", "base": "medium", "tilt": "wrist"}
     last = {"shoulder": "2", "medium": "2", "wrist": "1"}
     out = []

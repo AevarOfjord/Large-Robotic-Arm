@@ -2,7 +2,7 @@
 
 An enclosed 3D-printed robotic arm for a Bambu Lab A1, driven by five 17HS4401 NEMA 17 steppers on a 12 V supply.
 
-**Status:** designed, checked in CAD and load tested in simulation. Nothing has been printed yet, so real fit, strength, play and lifting power are unknown. Print the fit coupon and build the shoulder first.
+**Status:** designed, fully assembled in CAD with every screw and bought part, and load tested in simulation. Nothing has been printed yet, so real fit, strength, play and lifting power are unknown. Print the fit coupon and build the shoulder first.
 
 ![The arm](docs/arm.png)
 
@@ -24,17 +24,17 @@ Every cable runs inside the body. The controller board fits in the base.
 
 | Distance from shoulder, arm level | Estimated payload |
 |---|---|
-| 550 mm, fully stretched | 260 g |
-| 444 mm | 300 g |
-| 333 mm | 350 g |
+| 550 mm, fully stretched | 250 g |
+| 444 mm | 290 g |
+| 333 mm | 340 g |
 
 The shoulder is the limit at full stretch, the elbow closer in. These are calculated by `cad/sizing.py`, not measured. They assume 0.22 Nm per moving motor and 80% gearbox efficiency at the shoulder and elbow. The [shoulder test](docs/build-guide.md#2-build-and-test-the-shoulder-first) checks both guesses.
 
-The arm weighs about 6.4 kg, of which about 4.2 kg is printed.
+The arm weighs about 6.6 kg, of which about 4.2 kg is printed.
 
 ## Load tests
 
-Seventeen printed parts were tested in simulation under 29 loads: the full working load held for 100 hours, and a jammed joint with the motor pulling as hard as it can. The goal was 3 times the load for work and 2 times for a jam. Every part reaches its goal. The closest are the shoulder's inner sun gear and the turret, both at 3.06. The upper arm sags about 1.2 mm.
+Seventeen printed parts were tested in simulation under 29 loads: the full working load held for 100 hours, and a jammed joint with the motor pulling as hard as it can. The goal was 3 times the load for work and 2 times for a jam. Every part reaches its goal. The closest are the shoulder's inner sun gear and the turret, at 3.06 and 3.05. The upper arm sags about 1.2 mm.
 
 These are estimates for one part at a time, for a typical PETG print. They can be off by a factor of two. They do not cover screws, melted-in inserts, press fits, bearings, wear, heat, knocks or a poor print. Do the [shoulder test](docs/build-guide.md#2-build-and-test-the-shoulder-first) before you print the rest, and have someone qualified look the arm over before you rely on it.
 
@@ -48,7 +48,7 @@ Wrist roll has no gearbox because it carries almost no load.
 
 - [Build guide](docs/build-guide.md): what to buy, how to print, assembly, first test
 - [Print list](docs/print-list.csv): every file with quantity, layer height, walls, infill and weight
-- [`electronics/`](electronics/), [`firmware/`](firmware/) and [`software/`](software/): wiring, controller setup and the control app. These arrive with [pull request 2](https://github.com/AevarOfjord/Large-Robotic-Arm/pull/2).
+- [`electronics/`](electronics/), [`firmware/`](firmware/) and [`software/`](software/): wiring, controller setup and the control app
 
 ## Safety
 
@@ -68,11 +68,17 @@ python check.py static     # assembled collisions
 python check.py sweep      # every joint over its travel, and the parked pose
 python check.py stops      # end stops block where they should
 python check.py planner 300  # poses the control software allows; needs software/
+python fit_check.py screws   # every screw seats, grips and hits nothing
+python fit_check.py access   # screw and driver can reach their place when it is time to fit them
+python fit_check.py order    # every part slides into place, step by step (sequence.py)
+python fit_check.py motion   # screws, sensors and electronics clear everything as the arm moves
+python hardware.py         # shopping list of everything that is modelled
 python check_grip.py       # servo fit and jaw travel
 python export.py           # writes stl/, step/ and docs/print-list.csv
 python sizing.py           # weight and payload
 python to_builds.py DIR     # writes the arm as a 3D Builds project
 python load_tests.py DIR    # adds the 29 load tests to that project
+python to_fusion.py DIR     # writes the parts and joints that fusion_build.py assembles inside Fusion
 python render.py           # pictures; on a machine with no screen: xvfb-run -a python render.py
 ```
 
