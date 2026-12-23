@@ -19,17 +19,17 @@ Set `type = "esp32"` under `[board]` in `robot.toml` if you use it. This page is
 | 100 uF 35 V low-ESR capacitor | 5 | One beside each driver, across its 12 V and ground |
 | 10 k resistor | 7 | Pull-ups for five sensors, the stop button and the enable line |
 | 100 nF ceramic capacitor | 6 | One per sensor and one for the stop button |
-| A3144 hall switch, TO-92UA | 5 | Homing sensors. Buy 10, they are cheap and easy to break |
+| Hall switch, [TI DRV5023BIQLPGM](https://www.digikey.com/en/products/detail/texas-instruments/DRV5023BIQLPGM/5181320), TO-92 | 5 | Homing sensors, about $0.50 each. Buy 8, the legs break easily. Not the DRV5033, which also reacts to the weak reversed field beside the magnet and could switch early |
 | 6 x 3 mm neodymium magnet | 5 | One per joint |
 | MG90S servo | 1 | Gripper |
 | 470 uF 10 V capacitor | 1 | Across the servo's supply, at the gripper |
-| 12 V to 5 V converter, 3 A | 1 | Feeds the ESP32, servo and sensors, at most 60 x 30 x 20 mm |
-| 40 x 40 x 10 mm 12 V fan | 1 | Blows along the drivers. Needed, not optional |
-| 16 mm latching stop button with a normally closed contact | 1 | Front panel |
-| KCD1 rocker switch, 10 A at 12 V | 1 | Back panel |
+| 12 V to 5 V converter, 3 A, **fixed output**, sealed with wires | 1 | Feeds the ESP32, servo and sensors. About $10 to $13, for example [46 x 27 x 14 mm](https://www.newegg.com/p/1ZN-0059-00003). At most 60 x 30 x 20 mm. Avoid the ones with an adjusting screw: one wrong turn puts up to 12 V on 5 V parts |
+| 40 x 40 x 10 mm 12 V fan | 1 | Blows along the drivers. Needed, not optional. [Noctua NF-A4x10 FLX](https://www.noctua.at/en/products/nf-a4x10-flx) is the quiet choice at under 18 dB(A). It runs whenever the arm is on |
+| 16 mm latching stop button with a normally closed contact | 1 | Front panel. No more than 45 mm deep behind the panel, so check the drawing: some are over 60 mm |
+| Round 20 mm rocker switch, [ZF KCA2ANA1BBB](https://www.digikey.com/en/products/detail/zf-electronics/KCA2ANA1BBB/2027285) | 1 | Back panel, about $3. Rated 10 A DC. The common KCD1 type usually only lists AC ratings |
 | GX16-2 plug and socket | 1 pair | 12 V into the base |
-| Inline fuse holder and 5 A slow fuse | 1 | At the power supply end of the cable |
-| Wire: 18 AWG red and black, 22 AWG 4-core, 26 AWG 3-core | 2 m, 5 m, 5 m | Supply, motors, sensors and servo. Use flexible silicone wire through the joints |
+| Inline blade fuse holder and 5 A car fuse (ATO) | 1 | At the power supply end of the cable. Spares are sold everywhere |
+| Wire: 18 AWG red and black, 24 AWG 4-core, 26 AWG 3-core | 2 m, 5 m, 5 m | Supply, motors, sensors and servo. Use flexible silicone wire through the joints |
 
 You already have the motors and the 12 V 30 A supply. You also need a soldering iron and a multimeter.
 
@@ -78,7 +78,7 @@ The rest: enable for all five drivers is 13, the gripper servo is 23 and the sto
 
 **Motors.** Find a coil by touching two wires together: the shaft gets harder to turn. If a motor hums without turning, its coils are mixed up. If it turns the wrong way, set `reverse` in `robot.toml` instead of rewiring.
 
-**Sensors.** With the marked face towards you and the legs down, an A3144 is 5 V, ground, signal from left to right (*check your part's datasheet*). Take its 5 V from the converter. At the board, give each signal a 10 k resistor to **3.3 V, never 5 V**, and a 100 nF capacitor to ground. The sensor reacts to one pole of the magnet only, so test which way round before gluing it in.
+**Sensors.** With the marked face towards you and the legs down, the legs are 5 V, ground, signal from left to right (*check the drawing in the [datasheet](https://www.ti.com/lit/gpn/DRV5023)*). Take its 5 V from the converter. At the board, give each signal a 10 k resistor to **3.3 V, never 5 V**, and a 100 nF capacitor to ground. It switches on when a south pole faces its marked side and ignores the north pole, so test which way round before gluing the magnet in.
 
 **Stop button.** Wire the normally closed contact between pin 39 and ground, with the same 10 k resistor and 100 nF capacitor. Pressing it, or a broken wire, stops the arm.
 

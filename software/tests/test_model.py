@@ -107,7 +107,7 @@ def test_firmware_config(board):
     assert "mpos_mm: 135.000" in elbow and "max_travel_mm: 270.0" in elbow
     flipped = replace(R, joints=tuple(replace(j, reverse=True) for j in R.joints))
     assert config_yaml(flipped, board).count(":low\n        disable_pin") == 5
-    assert PULLOFF >= 5
+    assert PULLOFF >= 6                                  # clears the sensor from the hard stop
     # The board accepts at most ~20k steps/s comfortably.
     assert all(j.speed * 200 * 16 * j.ratio / 360 < 20000 for j in R.joints)
 

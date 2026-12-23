@@ -5,7 +5,8 @@ Z elbow, A wrist tilt, B wrist roll, the same letters the Jackpot3 prints on its
 """
 from .config import AXES
 
-PULLOFF = 5.0   # degrees the joint backs off its sensor; the sensor sits this far past home
+PULLOFF = 6.0   # degrees the joint backs off its sensor, which switches about that far past home.
+                # Must also clear the sensor when homing starts on the hard stop, 8 degrees past home.
 
 COMMON = """\
 name: Large Robotic Arm
