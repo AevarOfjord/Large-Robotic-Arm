@@ -3,7 +3,7 @@
 # After a change to anything under [[joints]], run `armctl firmware` and upload the result.
 
 [geometry]            # millimetres
-shoulder_height = 278 # table to shoulder axis
+shoulder_height = 283 # table to shoulder axis
 upper_arm = 205       # shoulder axis to elbow axis
 forearm = 205         # elbow axis to wrist tilt axis
 hand = 140            # wrist tilt axis to gripper tip
@@ -13,7 +13,7 @@ floor = 15            # nothing past the elbow may come closer to the table than
 # The forearm and hand centreline must stay this far from:
 shoulder_radius = 120 # the shoulder axis, and the column straight below it
 base_radius = 158     # the base: its own 110 mm radius plus half the forearm's width
-base_height = 204     # ...at or below this height: the 154 mm base top plus the same half width
+base_height = 209     # ...at or below this height: the 159 mm base top plus the same half width
 
 [motion]
 line_speed = 120      # mm/s for straight-line moves at 100 % speed
