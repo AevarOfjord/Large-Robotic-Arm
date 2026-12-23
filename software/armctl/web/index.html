@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arm control</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports": {"three": "./vendor/three.module.js"}}</script>
+</head>
+<body>
+<main id="stage">
+  <canvas id="view" aria-label="Live 3D view of the arm"></canvas>
+  <header>
+    <p id="status" role="status">Connecting</p>
+    <p id="detail"></p>
+    <button id="fix" hidden></button>
+  </header>
+  <p id="toast" role="alert" hidden></p>
+  <footer>
+    <button id="stop">Stop <kbd>Esc</kbd></button>
+    <button id="park">Park</button>
+    <label class="speed">Speed <input id="speed" type="range" min="5" max="100" value="40"><output id="speedOut">40 %</output></label>
+  </footer>
+</main>
+
+<aside>
+  <section aria-labelledby="hj">
+    <h2 id="hj">Joints</h2>
+    <p class="hint">Hold a button to turn a joint.</p>
+    <div id="joints"></div>
+  </section>
+
+  <section aria-labelledby="ht">
+    <h2 id="ht">Gripper</h2>
+    <p class="hint">Hold a button to move the tip in a straight line.</p>
+    <div id="tip"></div>
+    <label class="grip">Jaws <input id="grip" type="range" min="0" max="100" step="5" value="0"><output id="gripOut">not set</output></label>
+  </section>
+
+  <section aria-labelledby="hp">
+    <h2 id="hp">Program</h2>
+    <div class="row">
+      <button id="addMove">Add position</button>
+      <button id="addGrip">Add jaws</button>
+      <button id="addWait">Add wait</button>
+    </div>
+    <ol id="steps"></ol>
+    <p id="empty" class="hint">Move the arm somewhere and add the position. The program plays the steps in order.</p>
+    <div class="row">
+      <button id="play" class="primary">Play</button>
+      <label class="check"><input type="checkbox" id="loop"> Repeat until stopped</label>
+    </div>
+    <div class="row files">
+      <input id="name" placeholder="Program name" maxlength="60" aria-label="Program name">
+      <button id="save">Save</button>
+      <select id="open" aria-label="Open a saved program"></select>
+      <button id="remove" title="Delete the saved program with this name">Delete</button>
+    </div>
+  </section>
+</aside>
+
+<dialog id="homeDialog">
+  <h2>Home the arm</h2>
+  <p>Homing turns the joints until each one finds its sensor. Before you start:</p>
+  <ul>
+    <li>The arm is folded back on its rests, as shown in the view.</li>
+    <li>Nothing is within reach of the arm. The base will turn through half a circle.</li>
+  </ul>
+  <p>If the arm is standing up, switch it off at the back while you hold it, fold it by hand, then switch it on again.</p>
+  <form method="dialog" class="row">
+    <button value="home" class="primary">Arm is folded, start homing</button>
+    <button value="cancel">Cancel</button>
+  </form>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
