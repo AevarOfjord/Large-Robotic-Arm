@@ -28,8 +28,8 @@ reverse = false       # false: jaws closed at min_us. Test the servo before fitt
 settle = 0.5          # seconds to wait for the jaws
 
 [board]
-type = "esp32"        # "esp32": an ESP32 dev board with five TMC2209 driver modules
-                      # "jackpot3": the ready-made Jackpot3 controller
+type = "jackpot3"     # "jackpot3": the ready-made Jackpot3 controller
+                      # "esp32": an ESP32 dev board with five TMC2209 driver modules
 
 # Angles in degrees. Shoulder 0 is straight up; elbow and wrist tilt 0 are straight.
 # Positive bends forward and down.

@@ -21,8 +21,8 @@ armctl run --connect sim
 Set up the board first, as described in [electronics](../electronics/README.md).
 
 ```
-armctl run --connect fluidnc.local      # Wi-Fi
-armctl run                              # USB, see the power note in the electronics guide
+armctl run                              # USB
+armctl run --connect fluidnc.local      # Wi-Fi, recommended with the plain ESP32 version
 ```
 
 1. Fold the arm back onto its rests, then switch it on.
@@ -49,7 +49,7 @@ arm.park()
 
 ## Change the arm
 
-[`armctl/robot.toml`](armctl/robot.toml) holds the gear ratios, lengths, limits, speeds, currents and the board type. After changing it, run `armctl firmware -o ../firmware/esp32.yaml` and upload that file to the board as `config.yaml`. On a plain ESP32 the currents are set by a screw on each driver, and the command prints the voltages.
+[`armctl/robot.toml`](armctl/robot.toml) holds the gear ratios, lengths, limits, speeds, currents and the board type. After changing it, run `armctl firmware -o ../firmware/jackpot3.yaml` and upload that file to the board as `config.yaml`. With the plain ESP32 version, add `--board esp32`. Its currents are set by a screw on each driver, and the command prints the voltages.
 
 To calibrate, home the arm and move a joint to 0. If it is really at 2 degrees, add 2 to its `home_angle`, regenerate and upload.
 
