@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "armctl"
+version = "0.1.0"
+description = "Control software for the large 3D-printed robotic arm"
+requires-python = ">=3.11"
+dependencies = ["pyserial>=3.5"]
+
+[project.optional-dependencies]
+dev = ["pytest", "pytest-xdist"]
+
+[project.scripts]
+armctl = "armctl.__main__:main"
+
+[tool.setuptools]
+packages = ["armctl"]
+
+[tool.setuptools.package-data]
+armctl = ["robot.toml", "web/*", "web/vendor/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
