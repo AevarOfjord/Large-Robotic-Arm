@@ -48,6 +48,8 @@ def test_park_and_rest_poses_are_clear():
 def test_table_and_base_are_refused():
     assert "table" in P.problem([0, 100, 60, 0, 0])
     assert "base" in P.problem([0, 0, 135, 100, 0])
+    # Found by checking allowed poses against the CAD: the wrist cut into the base shell.
+    assert "base" in P.problem([51.6, -65.9, -127.1, 87.8, 100.8])
 
 
 def test_forearm_keeps_clear_of_the_wide_base():
