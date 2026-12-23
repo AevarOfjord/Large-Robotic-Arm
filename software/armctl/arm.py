@@ -241,7 +241,8 @@ class Arm:
 
     def _grip(self, percent):
         percent = min(max(float(percent), 0), 100)
-        self._command(f"M3 S{round(percent * 10)}")
+        signal = 100 - percent if self.robot.gripper["reverse"] else percent
+        self._command(f"M3 S{round(signal * 10)}")
         self.grip_percent = percent
         self._pause(self.robot.gripper["settle"])
 

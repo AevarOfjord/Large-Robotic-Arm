@@ -23,8 +23,7 @@ class App:
     # ---- answers for the page ----
     def config(self):
         r = self.arm.robot
-        return {"geometry": r.geometry, "base_radius": r.safety["base_radius"],
-                "joints": [{"name": j.name, "min": j.lo, "max": j.hi} for j in r.joints],
+        return {"geometry": r.geometry, "joints": [{"name": j.name, "min": j.lo, "max": j.hi} for j in r.joints],
                 "home": r.home, "simulated": hasattr(self.arm, "sim")}
 
     def state(self):

@@ -74,8 +74,8 @@ axes:
         direction_pin: I2SO.1
         disable_pin: I2SO.0
   y:
-    steps_per_mm: 497.7778
-    max_rate_mm_per_min: 1260.0
+    steps_per_mm: 560.0000
+    max_rate_mm_per_min: 1140.0
     acceleration_mm_per_sec2: 40.0
     max_travel_mm: 220.0
     soft_limits: true

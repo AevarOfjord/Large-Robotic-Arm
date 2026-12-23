@@ -50,6 +50,19 @@ def test_table_and_base_are_refused():
     assert "base" in P.problem([0, 0, 135, 100, 0])
 
 
+def test_forearm_keeps_clear_of_the_wide_base():
+    rnd, s = random.Random(3), R.safety
+    seen = 0
+    while seen < 300:
+        q = [rnd.uniform(j.lo, j.hi) for j in R.joints]
+        if P.problem(q):
+            continue
+        _, elbow, wrist, tip = K.points(q)
+        low = [p for p in (elbow, wrist, tip) if p[2] <= s["base_height"]]
+        assert all(dist(p[:2], (0, 0)) >= s["base_radius"] for p in low)
+        seen += bool(low)
+
+
 def test_every_allowed_pose_can_park():
     """The arm must always be able to fold away, whatever pose it was left in."""
     rnd = random.Random(2)
@@ -83,7 +96,7 @@ def test_firmware_config():
     pins = [l.split(": ")[1].split(":")[0].lower() for l in lines
             if "_pin: " in l and "NO_PIN" not in l]
     assert len(pins) == len(set(pins)), "a pin is used twice"
-    assert "steps_per_mm: 497.7778" in lines             # 200 * 16 * 56 / 360
+    assert "steps_per_mm: 560.0000" in lines             # 200 * 16 * 63 / 360
     # Each axis homes to a different cycle, the shoulder first.
     assert text.split("  y:")[1].split("cycle: ")[1][0] == "1"
     elbow = text.split("  z:")[1].split("  a:")[0]

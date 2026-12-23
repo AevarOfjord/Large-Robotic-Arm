@@ -114,8 +114,8 @@ besc:
   spindown_ms: 0
   tool_num: 0
   speed_map: 0=0.000% 1000=100.000%
-  min_pulse_us: {closed}
-  max_pulse_us: {open}
+  min_pulse_us: {low}
+  max_pulse_us: {high}
 """
 
 
@@ -135,5 +135,5 @@ def config_yaml(robot):
             step=step, dir=dirn + (":low" if j.reverse else ""), dis=dis))
     g = robot.gripper
     out.append(TAIL.format(stop=robot.board["stop_pin"], grip=g["pin"],
-                           closed=g["closed_us"], open=g["open_us"]))
+                           low=g["min_us"], high=g["max_us"]))
     return "".join(out)

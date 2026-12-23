@@ -22,7 +22,8 @@ class Planner:
         for a, b in ((elbow, wrist), (wrist, tip)):
             for i in range(9):
                 x, y, z = (p + (r - p) * i / 8 for p, r in zip(a, b))
-                if hypot(x, y, max(0, z - shoulder[2])) < s["base_radius"]:
+                if (hypot(x, y, max(0, z - shoulder[2])) < s["shoulder_radius"]
+                        or z <= s["base_height"] and hypot(x, y) < s["base_radius"]):
                     return "The arm would hit its own base"
         return None
 

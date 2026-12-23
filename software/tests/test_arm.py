@@ -1,6 +1,7 @@
 """Drives the real control code against the simulated board over a real TCP connection."""
 import threading
 import time
+from dataclasses import replace
 
 import pytest
 
@@ -83,6 +84,16 @@ def test_home_move_grip_park(rig):
     assert r.sim.grip == 0.75
     r.arm.park()
     assert close_to(r.sim.pos, R.park)
+
+
+def test_reversed_gripper():
+    sim = Simulator(replace(R, gripper={**R.gripper, "reverse": True}), 20)
+    arm = Arm(sim.robot, Link(open_port(sim.address)))
+    arm.home(rested=True)
+    arm.grip(20)
+    assert sim.grip == 0.8 and arm.grip_percent == 20
+    arm.link.close()
+    sim.close()
 
 
 def test_unreachable_targets_do_not_move_the_arm(rig):

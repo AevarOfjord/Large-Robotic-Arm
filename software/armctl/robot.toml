@@ -3,14 +3,17 @@
 # After a change to anything under [[joints]], run `armctl firmware` and upload the result.
 
 [geometry]            # millimetres
-shoulder_height = 272 # table to shoulder axis
+shoulder_height = 278 # table to shoulder axis
 upper_arm = 205       # shoulder axis to elbow axis
 forearm = 205         # elbow axis to wrist tilt axis
 hand = 140            # wrist tilt axis to gripper tip
 
 [safety]
 floor = 15            # nothing past the elbow may come closer to the table than this
-base_radius = 120     # forearm and hand stay this far from the base column and shoulder axis
+# The forearm and hand centreline must stay this far from:
+shoulder_radius = 120 # the shoulder axis, and the column straight below it
+base_radius = 158     # the base: its own 110 mm radius plus half the forearm's width
+base_height = 158     # ...at or below this height
 
 [motion]
 line_speed = 120      # mm/s for straight-line moves at 100 % speed
@@ -19,8 +22,10 @@ microsteps = 16
 
 [gripper]             # MG90S on the 5 V side of the Laser/PWM output
 pin = "gpio.27"
-closed_us = 1000      # pulse with the jaws closed; also what it does when the board resets
-open_us = 2000        # must be larger than closed_us, so fit the servo horn to suit
+min_us = 1000         # servo pulse at each end of the jaws' travel
+max_us = 2000
+reverse = false       # false: jaws closed at min_us. Test the servo before fitting its pinion.
+                      # The board goes to min_us on a reset, so with true a reset opens the jaws.
 settle = 0.5          # seconds to wait for the jaws
 
 [board]
@@ -53,14 +58,14 @@ sensor_pin = "gpio.25"
 
 [[joints]]
 name = "Shoulder"
-ratio = 56
+ratio = 63
 reverse = false
 min = -110
 max = 110
 home_end = "min"
 home_angle = -110
 home_order = 1
-speed = 21
+speed = 19
 accel = 40
 run_amps = 1.1
 hold_amps = 0.9

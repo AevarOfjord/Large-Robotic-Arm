@@ -57,7 +57,7 @@ Join the converter's negative output to the board's ground. The servo and sensor
 
 **Stop button.** Wire the normally closed contact between S and G of gpio.39. Pressing it, or a broken wire, stops the arm.
 
-**Gripper servo.** Red to the converter's 5 V, brown to ground, orange to the gpio.27 output with its voltage choice set to 5 V, never to 12 V (*check the label on the board*). Jaws closed is the 1000 us position, so fit the horn that way round.
+**Gripper servo.** Red to the converter's 5 V, brown to ground, orange to the gpio.27 output with its voltage choice set to 5 V, never to 12 V (*check the label on the board*). Before fitting its pinion, send `$X`, `M3 S200` and `M3 S800` in the board's terminal: on the last one the shaft should turn anticlockwise seen from the shaft end. If it turns the other way, set `reverse` under `[gripper]` in `robot.toml`.
 
 ## Safety
 
@@ -71,7 +71,7 @@ Join the converter's negative output to the board's ground. The servo and sensor
 1. **Supply only.** Rear switch on with the board unplugged. Check 12 V at its plug and 5 V from the converter, with the right polarity.
 2. **Board only.** Install FluidNC 4.1.1 with the [web installer](https://installer.fluidnc.com/), which is the version V1 Engineering [tested](https://docs.v1e.com/electronics/jackpot3/). Upload [`firmware/config.yaml`](../firmware/config.yaml) as `config.yaml` and restart. Send `$SS` in the terminal and look for errors. Every driver should be listed as found once 12 V is on.
 3. **Sensors.** Send `$Limits` and pass a magnet by each sensor. Each one must change its own axis and nothing else. Send `!` to leave.
-4. **One motor on the bench, not in the arm.** Send `$X`, then `$J=G91 Y10 F300`. The shoulder motor should turn 1.56 times.
+4. **One motor on the bench, not in the arm.** Send `$X`, then `$J=G91 Y10 F300`. The shoulder motor should turn 1.75 times.
 5. **Direction, with the motors in the arm.** Hold the arm and move each joint 5 degrees the same way. Positive is: base anticlockwise seen from above, shoulder, elbow and tilt bending forward and down, roll anticlockwise seen from behind the hand. Set `reverse` where it is wrong.
 6. **First homing.** Fold the arm onto its rests and keep a hand on the rear switch. Each joint should move a few degrees, find its sensor and back off. The base turns up to half a circle.
 7. **Temperature.** Hold the arm up for 20 minutes. If a motor gets too hot to touch, lower its `run_amps` and `hold_amps`.
@@ -79,5 +79,5 @@ Join the converter's negative output to the board's ground. The servo and sensor
 ## Limits worth knowing
 
 - Motor current is set to 1.1 A RMS at most. The motors take 1.5 A, but I found no published limit for the board, so start here.
-- Joint speeds assume about 200 motor rpm at 12 V. The shoulder is the slowest at 21 degrees per second.
+- Joint speeds assume about 200 motor rpm at 12 V. The shoulder is the slowest at 19 degrees per second.
 - The motors have no position feedback. If the arm is pushed hard enough to slip, it does not notice. Park and home again.

@@ -80,6 +80,6 @@ def load(path=None):
             raise ConfigError(f"{j.name}: currents must satisfy 0 < hold <= run <= 1.4 A")
     if sorted(j.home_order for j in joints) != [1, 2, 3, 4, 5]:
         raise ConfigError("home_order must use each of 1 to 5 once")
-    if robot.gripper["open_us"] <= robot.gripper["closed_us"]:
-        raise ConfigError("gripper: open_us must be larger than closed_us")
+    if robot.gripper["max_us"] <= robot.gripper["min_us"]:
+        raise ConfigError("gripper: max_us must be larger than min_us")
     return robot
