@@ -12,7 +12,7 @@ WHITE, DARK, ORANGE, STEEL, GOLD = "#e9ebee", "#30343b", "#f0702a", "#aeb4bc", "
 COL = {"floor": DARK, "base_shell": WHITE, "rear_panel": DARK, "deck": DARK, "turntable": WHITE, "turret": WHITE,
        "turret_back": DARK, "shoulder_cap": DARK, "upper_link": WHITE, "upper_cover": ORANGE,
        "fore_upper": WHITE, "fore_lower": WHITE, "elbow_cap": DARK, "tilt_cup": DARK, "tilt_cap": DARK, "tilt_collar": DARK,
-       "wrist_body": WHITE, "motor_flange": DARK, "nose": WHITE, "roll_hub": DARK, "grip_body": DARK, "grip_lid": WHITE,
+       "wrist_body": WHITE, "motor_flange": DARK, "nose": WHITE, "roll_hub": DARK, "grip_body": DARK, "grip_lid_a": WHITE, "grip_lid_b": WHITE,
        "jaw_a": ORANGE, "jaw_b": ORANGE}
 
 
@@ -88,7 +88,7 @@ if __name__ == "__main__":
         scene(posed(P, dict(shoulder=-110, elbow=135, wrist=-100)), D / "arm-parked.png", (300, 220, 900), (-70, -40, 0), 300)
     if "inside" in which:
         c = {"base_shell", "deck", "turntable", "turret", "turret_back", "upper_cover", "fore_upper", "fore_lower", "tilt_cup",
-             "wrist_body", "nose", "motor_flange", "grip_body", "grip_lid", "shoulder_gearbox", "elbow_gearbox",
+             "wrist_body", "nose", "motor_flange", "grip_body", "grip_lid_a", "grip_lid_b", "shoulder_gearbox", "elbow_gearbox",
              "base_gearbox", "tilt_gearbox", "shoulder_cap", "elbow_cap", "tilt_cap"}
         scene(posed(P, reach, clear=c), D / "arm-inside.png", (520, 330, 900), (110, -20, 0), 330)
     if "gearbox" in which:

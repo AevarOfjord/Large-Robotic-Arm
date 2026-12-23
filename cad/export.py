@@ -59,10 +59,11 @@ T = {
     "nose": ("arm.nose()", NOSE_DOWN, 1, "6-wrist-gripper", 4, 30, ""),
     "roll_hub": ("arm.roll_hub()", STAND, 1, "6-wrist-gripper", 6, 60, ""),
     "grip_body": ("arm.grip_body()", STAND, 1, "6-wrist-gripper", 4, 25, "yes"),
-    "grip_lid": ("arm.grip_lid()", NOSE_DOWN, 1, "6-wrist-gripper", 5, 60, ""),
+    "grip_lid": ("arm.grip_lid()", NOSE_DOWN, 2, "6-wrist-gripper", 5, 60, ""),
     "grip_pinion": ("arm.grip_pinion()", KEEP, 1, "6-wrist-gripper", 6, 100, ""),
     "jaw": ("arm.jaw().mirror('XZ')", KEEP, 2, "6-wrist-gripper", 5, 80, "yes"),
     "plug_large": ("arm.plug()", KEEP, 17, "6-wrist-gripper", 3, 20, ""),
+    "plug_wrist": ("arm.plug(l=3)", KEEP, 4, "6-wrist-gripper", 3, 20, ""),
     "plug_small": ("arm.plug(7.35)", KEEP, 7, "6-wrist-gripper", 3, 20, ""),
 }
 for n, f, z, q in (("bearing_spacer_6810", "bearing_spacer(M)", 0, 2), ("bearing_spacer_6810_shoulder", "bearing_spacer(L)", 0, 1),

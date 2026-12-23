@@ -56,6 +56,7 @@ LARGE = Size("large", (STAGES["shoulder 1"], STAGES["shoulder 2"]), (10, 21), 62
 MEDIUM = Size("medium", (STAGES["base/elbow"],) * 2, (10, 19), 40.0, B10, 5, 17.0, CAVITY)
 SMALL = Size("small", (STAGES["wrist tilt"],), (12,), 31.0, B06, 3, 9.5, 11.0)
 FLANGE_T = 5.0
+KEY_TURN = 16.0
 
 
 def dist(st):
@@ -91,7 +92,16 @@ def body(size):
     s = s.cut(cyl(22.6, 0, 6))
     for dx in (-15.5, 15.5):
         for dy in (-15.5, 15.5):
-            s = s.cut(cyl(M3, 0, 6, (dx, dy))).cut(cyl(6.2, 2.8, 6, (dx, dy)))
+            if size is SMALL:
+                # The heads cannot pass the ring teeth. The motor comes with its screws in, goes through
+                # the round ends of these slots and turns by KEY_TURN; then the screws are tightened.
+                a = math.degrees(math.atan2(dy, dx))
+                r = math.hypot(dx, dy)
+                s = s.cut(cyl(M3, 0, 6, (dx, dy))).cut(cyl(6.2, 2.8, 6, (dx, dy)))
+                s = s.cut(cyl(6.2, 0, 6, polar(r, a + KEY_TURN))).cut(sector(r - M3 / 2, r + M3 / 2, a, a + KEY_TURN, 0, 6))
+                s = s.cut(sector(r - 3.1, r + 3.1, a, a + KEY_TURN, 2.8, 6))
+            else:
+                s = s.cut(cyl(M3, 0, 6, (dx, dy))).cut(cyl(6.2, 2.8, 6, (dx, dy)))
     for q in body_screws(size):
         s = s.cut(cyl(TAP3, top - 14, top, q))
     return s
@@ -104,7 +114,8 @@ def body_top(size):
 
 def body_screws(size):
     if size is LARGE:
-        return ring(size.body_r - 3, 6, 30)
+        # the lowest place belongs to the cable trough, so two screws stand either side of it
+        return [polar(size.body_r - 3, a) for a in (30, 90, 150, 210, 250.5, 289.5, 330)]
     return ring((size.body_r + size.bearing[1] / 2) / 2 + (0.15 if size is MEDIUM else 0), 6, 30)
 
 
@@ -181,6 +192,11 @@ def pins(size, stage):
     return [cyl(5, max(a, c1 - 0.1 - PIN_L[size.name][stage]), c1 - 0.1, q) for q in ring(dist(size.stages[stage]), 3)]
 
 
+def seat(size):
+    """Height of the screw heads in a cap. Something sits on top of the two smaller caps, so their heads go below the face."""
+    return face(size) - (2.8 if size is LARGE else 3.2)
+
+
 def cap(size, r_flange, outline=None, screws=()):
     """Closes the gearbox and holds both output bearings. The rim screws to the outer shell."""
     zs, b1, b2, fc, _ = size.z()
@@ -190,9 +206,9 @@ def cap(size, r_flange, outline=None, screws=()):
     s = s.union(cyl(od + 24 if size is LARGE else 2 * size.body_r, b1 - 0.3, fc))
     s = s.cut(cyl(od + FIT_BEARING, b1 - 1, fc - 3)).cut(cyl(size.bearing[0] + 8, b1 - 1, fc))
     for q in body_screws(size):
-        s = s.cut(cyl(M3, b1 - 1, fc, q)).cut(cyl(6.2, f0 + 2.2, fc, q))
+        s = s.cut(cyl(M3, b1 - 1, fc, q)).cut(cyl(6.2, seat(size), fc, q))
     for q in screws:
-        s = s.cut(cyl(M3, f0, fc, q)).cut(cyl(5.8, f0 + 2.2, fc, q))
+        s = s.cut(cyl(M3, f0, fc, q)).cut(cyl(5.8, fc - (3.2 if size is SMALL else 2.8), fc, q))
     return s
 
 
@@ -208,24 +224,32 @@ def journal_sleeve(size):
     return cyl(b + 5, 0, e - b2 - size.bearing[2]).cut(cyl(b + 0.3, 0, 40))
 
 
-def assembled(size, prefix=""):
-    """Printed parts in place, w axis up. Planets are spun so that the teeth mesh."""
+def assembled(size, prefix="", turn=0.0):
+    """Printed parts in place, w axis up. Planets are spun so that the teeth mesh.
+
+    `turn` is how far the output has turned; every gear in front of it turns along.
+    """
+    th = [turn]                     # angle of each carrier, last stage first
+    for m, sn, pl, rg in size.stages[:0:-1]:
+        th.insert(0, th[0] * (1 + rg / sn))
+    sun_turn = th[0] * (1 + size.stages[0][3] / size.stages[0][1])
+    spin = lambda s, a: s.rotate((0, 0, 0), (0, 0, 1), a % 360) if a % 360 else s
     zs, b1, b2, fc, e = size.z()
-    p = {f"{prefix}sun": sun(size), f"{prefix}body": body(size)}
+    p = {f"{prefix}sun": spin(sun(size), sun_turn), f"{prefix}body": body(size)}
     for i, st in enumerate(size.stages):
         m, sn, pl, rg = st
         for k in range(3):
-            a = 120 * k
+            a = 120 * k + th[i]
             g = planet(size, i).rotate((0, 0, 0), (0, 0, 1), 180 / pl + a - a * rg / pl)
             x, y = polar(dist(st), a)
             p[f"{prefix}planet{i+1}_{k}"] = g.translate((x, y, 0))
-            p[f"{prefix}pin{i+1}_{k}"] = pins(size, i)[k]
-        p[f"{prefix}carrier{i+1}"] = carrier(size, i)
+            p[f"{prefix}pin{i+1}_{k}"] = spin(pins(size, i)[k], th[i])
+        p[f"{prefix}carrier{i+1}"] = carrier(size, i) if i == len(size.stages) - 1 else spin(carrier(size, i), th[i])
     p[f"{prefix}bearing_a"] = _bearing(size.bearing, b1)
     p[f"{prefix}bearing_b"] = _bearing(size.bearing, b2)
     p[f"{prefix}spacer"] = bearing_spacer(size).translate((0, 0, b1 + size.bearing[2]))
     p[f"{prefix}sleeve"] = journal_sleeve(size).translate((0, 0, b2 + size.bearing[2]))
-    p[f"{prefix}motor"] = motor()
+    p[f"{prefix}motor"] = motor(sun_turn)
     return p
 
 
@@ -233,9 +257,14 @@ def _bearing(b, z):
     return cyl(b[1] - 0.02, z, z + b[2]).cut(cyl(b[0], z, z + b[2]))
 
 
-def motor():
+def motor(shaft=0.0):
+    """17HS4401. `shaft` turns the shaft and its flat."""
     s = cq.Workplane("XY", origin=(0, 0, -40)).rect(MOT, MOT).extrude(40).edges("|Z").chamfer(4)
-    s = s.union(cyl(22, 0, 2)).union(cyl(5, 0, 24).cut(box((2, 9), (-9, 9), (4, 30))))
+    for x in (-15.5, 15.5):
+        for y in (-15.5, 15.5):
+            s = s.cut(cyl(2.6, -4.5, 1, (x, y)))
+    sh = cyl(5, 0, 24).cut(box((2, 9), (-9, 9), (4, 30))).rotate((0, 0, 0), (0, 0, 1), shaft)
+    s = s.union(cyl(22, 0, 2)).union(sh)
     return s.union(box((21, 28.5), (-8, 8), (-39, -29)))     # connector
 
 

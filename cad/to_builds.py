@@ -48,12 +48,12 @@ def singles():
     I = np.eye(4)
     out = {}
     key = {"base_gearbox": "medium_gearbox_base", "elbow_gearbox": "medium_gearbox_elbow", "tilt_gearbox": "wrist_gearbox",
-           "jaw_a": "jaw", "jaw_b": "jaw"}
+           "jaw_a": "jaw", "jaw_b": "jaw", "grip_lid_a": "grip_lid", "grip_lid_b": "grip_lid"}
     for n, (g, f) in asm.place_names().items():
         if n == "roll_motor":
             continue
         r = UP if n in ("floor", "base_shell", "rear_panel", "deck", "base_stop", "base_gearbox", "turntable") else I
-        if n == "jaw_b":
+        if n in ("jaw_b", "grip_lid_b"):
             r = rot([1, 0, 0], 180)
         if n == "grip_pinion":
             r = rot([1, 0, 0], asm.PIN_SPIN) @ rot([0, 1, 0], 90)

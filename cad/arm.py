@@ -147,10 +147,10 @@ def base_shell():
         p = polar(R_PIL, a)
         z0 = 48 if a in (150, 210) else 0.5
         s = s.union(cyl(12, z0, h, p).intersect(cyl(2 * R_B - 1, 0, h))).cut(cyl(TAP3, h - 14, h, p))
-    s = s.cut(box((-R_B - 1, PANEL_X - 5), (-PANEL_W / 2, PANEL_W / 2), (-1, PANEL_H + 5)))
+    s = s.cut(box((-R_B - 1, PANEL_X - 5), (-PANEL_W / 2, PANEL_W / 2), (-1, PANEL_H + 6.2)))
     s = s.cut(box((-R_B - 1, PANEL_X + 1), (-PANEL_W / 2 + 4, PANEL_W / 2 - 4), (-1, PANEL_H)))
     for y in PANEL_SCREWS:
-        s = s.cut(xcyl(TAP3, PANEL_X - 6, PANEL_X + 1, (y, PANEL_H + 2.6)))
+        s = s.cut(xcyl(TAP3, PANEL_X - 6, PANEL_X + 1, (y, PANEL_Z)))
     # stop button at the front
     s = s.cut(xcyl(16.3, 90, R_B + 1, (0, 21))).cut(xcyl(27, R_B - 5, R_B + 1, (0, 21))).cut(xcyl(27, 90, 102, (0, 21)))
     # fan intake one side, exhaust the other
@@ -164,15 +164,15 @@ def base_shell():
     return s
 
 
-PANEL_SCREWS = [-46, 0, 46]
+PANEL_SCREWS, PANEL_Z = [-46, 0, 46], PANEL_H + 3.1
 
 
 def rear_panel():
     """16 mm round power socket, rocker switch and USB-C, from the electronics plan."""
     x = PANEL_X - 5
-    s = box((x - 3, x), (-PANEL_W / 2 + 0.3, PANEL_W / 2 - 0.3), (0.3, PANEL_H + 4.7))
+    s = box((x - 3, x), (-PANEL_W / 2 + 0.3, PANEL_W / 2 - 0.3), (0.3, PANEL_H + 5.9))
     for y in PANEL_SCREWS:
-        s = s.cut(xcyl(M3, x - 4, x + 1, (y, PANEL_H + 2.6)))
+        s = s.cut(xcyl(M3, x - 4, x + 1, (y, PANEL_Z)))
     s = s.cut(xcyl(16.2, x - 4, x + 1, (-32, 17)))
     s = s.cut(box((x - 4, x + 1), (-9.6, 9.6), (10.4, 23.6)))
     return s.cut(box((x - 4, x + 1), (25.5, 38.5), (13, 21)).edges("|X").fillet(3))
@@ -187,13 +187,13 @@ def floor():
         s = s.union(q.rotate((0, 0, 0), (0, 0, 1), a))
     for a in (45, 135, 225, 315):
         s = s.cut(cyl(5.5, 0, t, polar(88, a))).cut(cyl(10.5, 2, t, polar(88, a)))
-    # slotted tray for an 80 x 100 board, 5 mm off the floor
-    for x in (-40, 40):
-        sg = 1 if x > 0 else -1
-        for y in (-36, 36):
-            p = box(sorted((x - sg * 4, x + sg * 3)), (y - 8, y + 8), (t - 1, t + 9))
-            p = p.cut(box(sorted((x - sg * 5, x + sg * 0.4)), (y - 9, y + 9), (t + 5, t + 7)))
-            s = s.union(p)
+    # tray for an 80 x 100 board, 5 mm off the floor: one edge tucks into slots, two screws hold the other
+    for y in (-36, 36):
+        p = box((-43, -36), (y - 8, y + 8), (t - 1, t + 9)).cut(box((-40.4, -35), (y - 9, y + 9), (t + 5, t + 7.2)))
+        s = s.union(p)
+        p = box((36, 47), (y - 8, y + 8), (t - 1, t + 6.5)).cut(box((35, 40.4), (y - 9, y + 9), (t + 5, t + 8)))
+        s = s.union(p.cut(cyl(TAP3, t - 1.5, t + 7, (BOARD_X, y))))
+        s = s.cut(cyl(TAP3, t - 1.5, t + 1, (BOARD_X, y)))
     s = s.union(box((-10, 10), (50.4, 53), (t - 1, t + 9))).union(box((-10, 10), (-53, -50.4), (t - 1, t + 9)))
     # 40 mm fan stands in a slot on the +y side; converter sits on the other
     for x in (-23.4, 20.4):
@@ -203,6 +203,9 @@ def floor():
     for x in (-32.5, 30.3):
         s = s.union(box((x, x + 2.2), (-83, -60), (t - 1, t + 8)))
     return s
+
+
+BOARD_X = 42.4
 
 
 # ================= turret =================
@@ -495,7 +498,7 @@ def tilt_collar():
     s = s.cut(box((-45, -20), (-8, 8), (-1, 7.6)).cut(cyl(43.4, -1, 11)))
     h = stops("wrist", 0, -1, 5, 0)[2]
     post = cyl(8, 0, 8.6, (TI_MAG_R, 0)).union(box((26.5, 36.5), (-4, 4), (0, 8.6)))
-    post = post.cut(box((TI_MAG_R - 1.7, TI_MAG_R + 1.7), (-2.3, 9), (7, 9)))
+    post = post.cut(box((TI_MAG_R - 2.3, TI_MAG_R + 2.3), (-1.7, 9), (7, 9)))
     s = s.union(post.rotate((0, 0, 0), (0, 0, 1), h))
     s = s.cut(cyl(3.6, -1, 5, polar(31.4, h - 13)))
     for q in COLLAR_SCREWS:
@@ -521,7 +524,7 @@ def wrist_body():
     for y, z in NOSE:
         s = s.union(xcyl(7.2, 4, 20, (y, z)).intersect(full)).cut(xcyl(TAP3, 4, 21, (y, z)))
     for q in ring(SMALL.bolt_r, 4, act.OUT_START):              # countersunk M3
-        s = s.cut(cyl(M3, -27, -20, q))
+        s = s.cut(cyl(M3, -27, -20, q)).cut(cyl(6.4, 29, 34, q))         # way in for screw and driver, plugged later
         s = s.cut(cq.Workplane("XY", origin=(q[0], q[1], -23.4)).circle(1.7).workplane(offset=2.05).circle(3.2).loft())
     s = s.cut(box((-25, -21.8), (-8, 8), (-27, -20)))           # cables from the tilt joint
     lug = sector(*TI_LUG, 180 - T_HALF, 180 + T_HALF, -36 + 2.4, -25.9)
@@ -536,6 +539,7 @@ def motor_flange():
             s = s.cut(xcyl(M3, 19, 27, (y, z))).cut(xcyl(6.2, 22.8, 27, (y, z)))
     for p in NOSE:
         s = s.cut(xcyl(M3, 19, 27, p))
+    s = s.union(_xsector(17.8, 23.3, _ra, _rb, 25.9, 30.8))         # fixed stop; in the nose it would bar the bearing's way in
     y, z = polar(20, R_SENS)
     q = box((24.3, 27), (-2.3, 2.3), (-1.7, 9)).rotate((0, 0, 0), (1, 0, 0), R_SENS - 90).translate((0, y, z))
     s = s.cut(q)
@@ -543,8 +547,8 @@ def motor_flange():
 
 
 R_HALF = 11.0
-# puts the roll sensor and the fixed stop either side of the cable slot at the top
-RO_A0 = 223.0
+# puts the roll sensor under the cable slot at the top and the fixed stop between it and a motor screw
+RO_A0 = 247.0
 
 
 
@@ -565,7 +569,6 @@ def _xsector(r0, r1, a0, a1, x0, x1):
 def nose():
     s = _wbox(26, NX).faces(">X").edges().chamfer(4.5)
     s = s.cut(xcyl(47, 26, 36)).cut(xcyl(42 + FIT_BEARING, 26, 36 + 6.4)).cut(xcyl(38, 26, NX + 1))
-    s = s.union(_xsector(17.8, 24, _ra, _rb, 26, 30.8))
     s = s.cut(box((25.9, 36), (-6, 16), (22, 28.5)))
     for p in NOSE:
         s = s.cut(xcyl(M3, 25, NX + 1, p)).cut(xcyl(6.4, 33, NX + 1, p))
@@ -574,6 +577,7 @@ def nose():
 
 
 HUB_X = (26.6, 47.0)
+HUB_BOLTS = [polar(10.5, a) for a in (60, 120, 300)]     # clear of the servo; the fourth corner carries its lead
 
 
 def roll_hub():
@@ -585,7 +589,7 @@ def roll_hub():
     bore = xcyl(SHAFT, a - 1, 45).cut(box((0, 50), (SHAFT_FLAT, 9), (-9, 9)))
     s = s.cut(bore).cut(ycyl(M3, 0, 20, (32.6, 0)))
     s = s.cut(box((a - 1, 35.6), (5, 5 + NUT3H), (-NUT3 / 2, NUT3 / 2)))
-    for p in ring(10.5, 4, 0):
+    for p in HUB_BOLTS:
         s = s.cut(xcyl(INSERT3, b - 7, b + 1, p))
     s = s.cut(xcyl(7, 33, b + 1, (-7.6, -7.6)))
     return s.cut(box((31.5, 35.5), (-18, -6), (-12, -4)))        # servo lead dives in from the side
@@ -597,7 +601,7 @@ GM, GT = 1.25, 16
 G_SHIFT = 0.2
 G_RACK = GM * GT / 2 + G_SHIFT * GM       # pitch line of each rack
 G_X = (74.0, 82.0)
-G_Y, G_Z = 35.0, 24.0
+G_Y, G_Z = 36.0, 26.0
 STROKE = 20.0
 SERVO = (6.1, 16.9, 12.3)                 # +y, -y from the shaft, width
 
@@ -613,8 +617,8 @@ def grip_body():
     s = s.cut(box((63, 67), (-22.2, 11.4), (-6.6, 6.6)))                # tabs
     for y in (-SERVO[1] - 2.4 + 0.0, SERVO[0] + 2.4):
         s = s.cut(xcyl(1.7, 57, 64, (y, 0)))
-    for p in ring(10.5, 4, 0):
-        s = s.cut(xcyl(M3, 41, 47, p))
+    for p in HUB_BOLTS:
+        s = s.cut(xcyl(M3, 41, 47, p)).cut(xcyl(6.4, 57, 67, p))        # screw and driver come through the servo deck
     s = s.cut(xcyl(7, 41, 47, (-7.6, -7.6)))
     # front opening lets the servo and its bracket in before the lid goes on
     for p in GRIP_SCREWS:
@@ -622,7 +626,7 @@ def grip_body():
     return s
 
 
-GRIP_SCREWS = [(y, z) for y in (-31.6, 31.6) for z in (-20.8, 20.8)]
+GRIP_SCREWS = [(y, z) for y in (-31.6, -4.5, 4.5, 31.6) for z in (-22, 22)]
 
 
 def _rack_profile():
@@ -682,21 +686,29 @@ def grip_pinion():
 
 
 def grip_lid():
+    """One half of the lid; the other is the same part turned over. A whole lid cannot pass over the fingers,
+    so the halves slide in from the sides behind them and lap in the middle."""
     s = box((82.6, 86), (-G_Y, G_Y), (-G_Z, G_Z)).edges("|X").fillet(6)
-    s = s.faces(">X").edges().chamfer(1.5)
+    s = s.faces(">X").edges().chamfer(1.0)
     s = s.cut(box((82, 87), (-29.6, 9.4), (11.3, 18.6))).cut(box((82, 87), (-9.4, 29.6), (-18.6, -11.3)))
     s = s.cut(xcyl(8, 82, 87))
     for p in GRIP_SCREWS:
         s = s.cut(xcyl(M3, 82, 87, p)).cut(xcyl(6.0, 84.2, 87, p))
-    return s
+    keep = box((82, 87), (-40, -0.1), (-40, 40)).union(box((84.4, 87), (-0.2, 6), (0.15, 11)))
+    return s.intersect(keep.cut(box((84.2, 87), (-6.2, 0), (-11.3, 0.15))))
+
+
+def grip_lids():
+    a = grip_lid()
+    return a, a.rotate((0, 0, 0), (1, 0, 0), 180)
 
 
 # ================= extras =================
 
 
-def plug(d=6.35):
+def plug(d=6.35, l=5):
     """Pushes in to hide a cover screw."""
-    return cyl(d, 0, 5).edges("<Z").chamfer(0.4)
+    return cyl(d, 0, l).edges("<Z").chamfer(0.4)
 
 
 def fit_coupon():

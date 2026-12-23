@@ -49,11 +49,12 @@ def place_names():
         "wrist_body": ("wrist", arm.wrist_body),
         "motor_flange": ("wrist", arm.motor_flange),
         "nose": ("wrist", arm.nose),
-        "roll_motor": ("wrist", lambda: act.motor().rotate((0, 0, 0), (0, 0, 1), 90).rotate((0, 0, 0), (0, 1, 0), 90)
+        "roll_motor": ("wrist", lambda: act.motor(-ROLL_PLUG).rotate((0, 0, 0), (0, 0, 1), 90).rotate((0, 0, 0), (0, 1, 0), 90)
                        .rotate((0, 0, 0), (1, 0, 0), ROLL_PLUG).translate((20, 0, 0))),
         "roll_hub": ("grip", arm.roll_hub),
         "grip_body": ("grip", lambda: arm.grip_body().translate((arm.GX0, 0, 0))),
-        "grip_lid": ("grip", lambda: arm.grip_lid().translate((arm.GX0, 0, 0))),
+        "grip_lid_a": ("grip", lambda: arm.grip_lids()[0].translate((arm.GX0, 0, 0))),
+        "grip_lid_b": ("grip", lambda: arm.grip_lids()[1].translate((arm.GX0, 0, 0))),
         "grip_pinion": ("grip", lambda: arm.grip_pinion().rotate((0, 0, 0), (0, 1, 0), 90)
                         .rotate((0, 0, 0), (1, 0, 0), PIN_SPIN).translate((74.3 + arm.GX0, 0, 0))),
         "jaw_a": ("grip", lambda: arm.jaw_pair(GRIP_OPEN)[0].translate((arm.GX0, 0, 0))),
@@ -75,7 +76,8 @@ def actuators():
             ("elbow", MEDIUM, "fore", "upper", lambda s: lift(s, ZM), lambda s: lift(s, ZM, L1)),
             ("tilt", SMALL, "fore", "wrist", lambda s: lift(s, ZS, L2), lambda s: lift(s, ZS))):
         last = f"carrier{len(size.stages)}"
-        for n, s in act.assembled(size).items():
+        # in the zero pose the upper arm stands a quarter turn from the shoulder gearbox's own zero
+        for n, s in act.assembled(size, turn=90 if tag == "shoulder" else 0).items():
             if n == "body":
                 continue
             mv = n in (last, "sleeve")
