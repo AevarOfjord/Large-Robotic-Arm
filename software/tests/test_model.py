@@ -121,10 +121,10 @@ def test_bad_config_is_explained(tmp_path):
 
 def test_calibration_keeps_the_far_limit():
     """A joint that homes outside its range must still be able to reach the other end."""
-    r = replace(R, joints=(replace(R.joints[0], home_angle=-172), *R.joints[1:]))
+    r = replace(R, joints=(replace(R.joints[0], home_angle=-167), *R.joints[1:]))
     base = config_yaml(r).split("  y:")[0]
-    assert "mpos_mm: -172.000" in base and "max_travel_mm: 342.0" in base
-    assert r.joints[0].lo == -170
+    assert "mpos_mm: -167.000" in base and "max_travel_mm: 332.0" in base
+    assert r.joints[0].lo == -165
 
 
 @pytest.mark.parametrize("board", config.BOARDS)

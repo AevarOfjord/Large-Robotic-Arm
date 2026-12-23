@@ -97,7 +97,7 @@ For the first setup, use plain USB with the 12 V supply off.
 
 ## Fitting it in the base
 
-The 80 x 100 mm perfboard takes the Jackpot3's place in the same bay and tray. My layout estimate, not yet drawn: the ESP32 across the short side next to the USB cutout, the five drivers in one row under the fan, and the motor plugs along the edge beyond them. Plugged-in modules with heat sinks should stand about 25 mm above the board, inside the 30 mm allowed. Measure your parts before you solder.
+The 80 x 100 mm perfboard takes the Jackpot3's place in the same bay and tray. My layout estimate, not yet drawn: the ESP32 across the short side next to the USB cutout, the five drivers in one row under the fan, and the motor plugs along the edge beyond them. Plugged-in modules with heat sinks should stand about 25 mm above the board. The base motor hangs over the middle of it with about 29 mm to spare above the board, so keep plugs and tall parts out of the central 45 mm square. Measure your parts before you solder.
 
 ## Safety
 

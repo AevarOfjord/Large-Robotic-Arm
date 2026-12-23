@@ -36,12 +36,12 @@ axes:
     steps_per_mm: 222.2222
     max_rate_mm_per_min: 2880.0
     acceleration_mm_per_sec2: 60.0
-    max_travel_mm: 340.0
+    max_travel_mm: 330.0
     soft_limits: true
     homing:
       cycle: 4
       positive_direction: false
-      mpos_mm: -170.000
+      mpos_mm: -165.000
       feed_mm_per_min: 240.0
       seek_mm_per_min: 1500.0
       settle_ms: 500

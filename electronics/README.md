@@ -60,6 +60,10 @@ Join the converter's negative output to the board's ground. The servo and sensor
 
 **Gripper servo.** Red to the converter's 5 V, brown to ground, orange to the gpio.27 output with its voltage choice set to 5 V, never to 12 V (*check the label on the board*). Before fitting its pinion, send `$X`, `M3 S200` and `M3 S800` in the board's terminal: on the last one the shaft should turn anticlockwise seen from the shaft end. If it turns the other way, set `reverse` under `[gripper]` in `robot.toml`.
 
+## Fitting it in the base
+
+The board slides into the slotted tray in the base. The base motor hangs over the middle of it, about 29 mm above the board's surface. No height is published for the Jackpot3, so measure yours with the motor plugs in, and bend the wires towards the edges. If anything in the central 45 mm square stands taller than 27 mm, raise the shell in the CAD before you print it.
+
 ## Safety
 
 - **The stop button does not cut power.** It halts the motors and they keep holding the arm up. The rear switch cuts power, and then the arm falls. Park the arm before switching off.
