@@ -127,7 +127,7 @@ def config_yaml(robot):
         sensor = j.sensor_pin + ":low"      # hall switch pulls the input to ground
         out.append(AXIS.format(
             axis=letter.lower(), steps=200 * micro * j.ratio / 360, rate=j.speed * 60,
-            accel=j.accel, travel=j.hi - j.lo, cycle=j.home_order,
+            accel=j.accel, travel=(j.home_angle - j.lo) if at_max else (j.hi - j.home_angle), cycle=j.home_order,
             positive=str(at_max).lower(), mpos=j.home_angle,
             feed=min(j.home_speed, 4) * 60, seek=j.home_speed * 60,
             neg="NO_PIN" if at_max else sensor, pos=sensor if at_max else "NO_PIN",
