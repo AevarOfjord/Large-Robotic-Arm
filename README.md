@@ -34,7 +34,7 @@ The arm weighs about 6.4 kg, of which about 4.2 kg is printed.
 
 ## Load tests
 
-Seventeen printed parts were tested in simulation under 29 loads: the full working load held for 100 hours, and a jammed joint with the motor pulling as hard as it can. The goal was 3 times the load for work and 2 times for a jam. Every part reaches its goal. The closest are the shoulder's inner sun gear at 3.06 and the turret at 3.08. The upper arm sags about 1.2 mm.
+Seventeen printed parts were tested in simulation under 29 loads: the full working load held for 100 hours, and a jammed joint with the motor pulling as hard as it can. The goal was 3 times the load for work and 2 times for a jam. Every part reaches its goal. The closest are the shoulder's inner sun gear and the turret, both at 3.06. The upper arm sags about 1.2 mm.
 
 These are estimates for one part at a time, for a typical PETG print. They can be off by a factor of two. They do not cover screws, melted-in inserts, press fits, bearings, wear, heat, knocks or a poor print. Do the [shoulder test](docs/build-guide.md#2-build-and-test-the-shoulder-first) before you print the rest, and have someone qualified look the arm over before you rely on it.
 

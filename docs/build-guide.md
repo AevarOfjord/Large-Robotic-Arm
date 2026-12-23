@@ -85,6 +85,7 @@ Print everything in PETG with a 0.4 mm nozzle and 0.2 mm layers. **Four files ne
 - [`print-list.csv`](print-list.csv) gives quantity, layer height, walls and infill for each file. The load tests assume these settings, so do not lower them. A number after `_x` in the name is also the quantity.
 - Only `wrist_body`, `grip_body` and `jaw` need supports.
 - `upper_link` and `upper_cover` take up 250x250 mm diagonally. Turn the brim off, or they will not fit the 256 mm bed.
+- Measure your controller board before you print `base_shell`. The base motor's underside hangs 45 mm above the table, so nothing on the middle of the board may stand taller than about 30 mm above it.
 - The estimate is 4.2 kg of plastic, so plan for five 1 kg spools.
 
 Melt the M3 and M4 inserts in before assembly: 6 M4 in each large output, 6 M4 in the turret floor, 4 M3 in the wrist output, 4 M3 in the roll hub and 6 M3 in the floor tabs. Glue a magnet into each of the five round pockets: turntable underside, both lugs on the upper link, wrist nose underside and the back of the roll hub.

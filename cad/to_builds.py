@@ -269,7 +269,6 @@ def main(work):
     (proj / "main.asm.txt").write_text("\n".join(["partdown 2", 'assembly "Large robotic arm" {', *U, *J, *poses, "}", ""]))
     (proj / "design.json").write_text(json.dumps({"v": 1, "createdOnFiles": {"v": 1, "at": "2026-12-23T04:50:00Z"}, "title": "Large robotic arm",
         "units": "engineering", "up": "z", "couldInjure": True, "suggest": [
-            {"title": "Try it", "about": "Move the arm and lift a load"},
             {"title": "Build it", "about": "Print, buy and assemble the arm"}]}, indent=1))
     print(len(U), "parts placed,", len(jobs), "shapes")
 

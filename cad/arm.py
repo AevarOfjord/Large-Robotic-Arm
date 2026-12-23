@@ -76,7 +76,7 @@ def output_holes(z0, z1, z_head, head=8.4):
 R_B = 110.0
 TT_Y = -110.0                       # underside of the turntable plate = base output face
 DECK_Y = TT_Y - act.CAVITY          # top of the base deck
-SHELL_Y = (DECK_Y - 150.0, DECK_Y - act.FLANGE_T)
+SHELL_Y = (DECK_Y - 155.0, DECK_Y - act.FLANGE_T)
 FLOOR_T = 4.0
 TABLE_Y = SHELL_Y[0] - FLOOR_T
 PILLARS = [30, 90, 150, 210, 270, 330]

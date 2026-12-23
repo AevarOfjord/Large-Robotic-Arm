@@ -22,7 +22,7 @@ file,qty,size,layer,walls,infill,supports,grams_each
 1-gearboxes/wrist_output.stl,1,42x42x40,0.2,6,60,,32.4
 1-gearboxes/wrist_planet_x3.stl,3,19x19x12,0.2,5,60,,3.1
 1-gearboxes/wrist_sun.stl,1,14x14x12,0.2,6,100,,1.5
-2-base/base_shell.stl,1,220x220x145,0.2,4,15,,443.7
+2-base/base_shell.stl,1,220x220x150,0.2,4,15,,459.1
 2-base/base_stop.stl,1,25x26x14,0.2,6,100,,2.5
 2-base/deck.stl,1,220x220x22,0.2,6,80,,315.9
 2-base/floor.stl,1,220x220x24,0.2,4,25,,140.9
