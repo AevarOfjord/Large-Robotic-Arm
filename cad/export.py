@@ -16,15 +16,15 @@ T = {
     "shoulder_sun": ("act.sun(L)", KEEP, 1, "1-gearboxes", 6, 100, ""),
     "shoulder_planet_1": ("act.planet(L, 0)", KEEP, 3, "1-gearboxes", 5, 60, ""),
     "shoulder_carrier_1": ("act.carrier(L, 0)", KEEP, 1, "1-gearboxes", 6, 100, ""),
-    "shoulder_planet_2": ("act.planet(L, 1)", KEEP, 3, "1-gearboxes", 5, 60, ""),
-    "shoulder_output": ("act.carrier(L, 1)", KEEP, 1, "1-gearboxes", 6, 60, ""),
+    "shoulder_planet_2": ("act.planet(L, 1)", FLIP, 3, "1-gearboxes", 6, 100, ""),
+    "shoulder_output": ("act.carrier(L, 1)", KEEP, 1, "1-gearboxes", 6, 100, ""),
     "medium_gearbox_base": ("act.body(M)", KEEP, 1, "1-gearboxes", 5, 40, ""),
     "medium_gearbox_elbow": ("arm.elbow_body()", KEEP, 1, "1-gearboxes", 5, 25, ""),
     "medium_sun": ("act.sun(M)", KEEP, 2, "1-gearboxes", 6, 100, ""),
     "medium_planet_1": ("act.planet(M, 0)", KEEP, 6, "1-gearboxes", 5, 60, ""),
     "medium_carrier_1": ("act.carrier(M, 0)", KEEP, 2, "1-gearboxes", 6, 100, ""),
-    "medium_planet_2": ("act.planet(M, 1)", KEEP, 6, "1-gearboxes", 5, 60, ""),
-    "medium_output": ("act.carrier(M, 1)", KEEP, 2, "1-gearboxes", 6, 40, ""),
+    "medium_planet_2": ("act.planet(M, 1)", FLIP, 6, "1-gearboxes", 6, 100, ""),
+    "medium_output": ("act.carrier(M, 1)", KEEP, 2, "1-gearboxes", 6, 100, ""),
     "wrist_gearbox": ("act.body(S)", KEEP, 1, "1-gearboxes", 5, 25, ""),
     "wrist_sun": ("act.sun(S)", KEEP, 1, "1-gearboxes", 6, 100, ""),
     "wrist_planet": ("act.planet(S, 0)", KEEP, 3, "1-gearboxes", 5, 60, ""),
@@ -34,21 +34,20 @@ T = {
     "floor": ("arm.floor()", KEEP, 1, "2-base", 4, 25, ""),
     "base_shell": ("arm.base_shell()", KEEP, 1, "2-base", 4, 15, ""),
     "rear_panel": ("arm.rear_panel()", STAND, 1, "2-base", 4, 30, ""),
-    "deck": ("arm.deck()", FLIP, 1, "2-base", 4, 30, ""),
+    "deck": ("arm.deck()", FLIP, 1, "2-base", 6, 80, ""),
     "base_stop": ("arm.base_stop()", KEEP, 1, "2-base", 6, 100, ""),
     # turret
-    "turntable": ("arm.turntable()", FLIP, 1, "3-shoulder", 5, 40, ""),
-    "turret": ("arm.turret()", FLIP, 1, "3-shoulder", 4, 20, ""),
+    "turntable": ("arm.turntable()", FLIP, 1, "3-shoulder", 6, 100, ""),
+    "turret": ("arm.turret()", FLIP, 1, "3-shoulder", 5, 35, ""),
     "turret_back": ("arm.turret_back()", KEEP, 1, "3-shoulder", 4, 15, ""),
     "shoulder_cap": ("arm.shoulder_cap()", FLIP, 1, "3-shoulder", 5, 40, ""),
     "shoulder_stop": ("arm.shoulder_stop()", KEEP, 1, "3-shoulder", 6, 100, ""),
     # upper arm
-    "upper_link": ("arm.upper_link()", FLIP, 1, "4-upper-arm", 4, 25, ""),
-    "upper_belly": ("arm.upper_belly()", KEEP, 1, "4-upper-arm", 3, 15, ""),
+    "upper_link": ("arm.upper_link()", FLIP, 1, "4-upper-arm", 9, 25, ""),
     "upper_cover": ("arm.upper_cover()", FLIP, 1, "4-upper-arm", 3, 15, ""),
     # forearm
-    "fore_upper": ("arm.fore_upper()", FLIP, 1, "5-forearm", 3, 15, ""),
-    "fore_lower": ("arm.fore_lower()", KEEP, 1, "5-forearm", 3, 15, ""),
+    "fore_upper": ("arm.fore_upper()", FLIP, 1, "5-forearm", 5, 40, ""),
+    "fore_lower": ("arm.fore_lower()", KEEP, 1, "5-forearm", 5, 40, ""),
     "elbow_cap": ("arm.elbow_cap()", FLIP, 1, "5-forearm", 5, 25, ""),
     "elbow_stop": ("arm.elbow_stop()", KEEP, 1, "5-forearm", 6, 100, ""),
     "tilt_cup": ("arm.tilt_cup()", KEEP, 1, "5-forearm", 3, 15, ""),
@@ -62,14 +61,15 @@ T = {
     "grip_body": ("arm.grip_body()", STAND, 1, "6-wrist-gripper", 4, 25, "yes"),
     "grip_lid": ("arm.grip_lid()", NOSE_DOWN, 1, "6-wrist-gripper", 5, 60, ""),
     "grip_pinion": ("arm.grip_pinion()", KEEP, 1, "6-wrist-gripper", 6, 100, ""),
-    "jaw": ("arm.jaw().mirror('XZ')", KEEP, 2, "6-wrist-gripper", 5, 40, "yes"),
+    "jaw": ("arm.jaw().mirror('XZ')", KEEP, 2, "6-wrist-gripper", 5, 80, "yes"),
     "plug_large": ("arm.plug()", KEEP, 17, "6-wrist-gripper", 3, 20, ""),
-    "plug_small": ("arm.plug(5.75)", KEEP, 7, "6-wrist-gripper", 3, 20, ""),
+    "plug_small": ("arm.plug(7.35)", KEEP, 7, "6-wrist-gripper", 3, 20, ""),
 }
 for n, f, z, q in (("bearing_spacer_6810", "bearing_spacer(M)", 0, 2), ("bearing_spacer_6810_shoulder", "bearing_spacer(L)", 0, 1),
                    ("journal_sleeve_6810", "journal_sleeve(M)", 0, 3), ("bearing_spacer_6806", "bearing_spacer(S)", 0, 1),
                    ("journal_sleeve_6806", "journal_sleeve(S)", 0, 1)):
     T[n] = (f"act.{f}", KEEP, q, "1-gearboxes", 5, 100, "")
+LAYER = {"shoulder_carrier_1": 0.12, "medium_carrier_1": 0.12, "shoulder_output": 0.12, "medium_output": 0.12}     # mm; every other part is 0.2
 RHO = 1.27e-3            # g/mm3, PETG
 
 
@@ -123,7 +123,7 @@ def job(n):
     fz = t.triangles[:, :, 2].max(axis=1) < 0.01
     foot = t.area_faces[fz].sum()
     return dict(file=f"{folder}/{name}.stl", qty=q, size="x".join(f"{v:.0f}" for v in hi - lo), walls=walls, infill=infill,
-                supports=sup, grams_each=round(mass(t, walls, infill), 1), watertight=t.is_watertight,
+                supports=sup, layer=LAYER.get(n, 0.2), grams_each=round(mass(t, walls, infill), 1), watertight=t.is_watertight,
                 fits=bool(max(hi[:2] - lo[:2]) <= 250 and hi[2] <= 250), bed_cm2=round(foot / 100, 1),
                 bodies=len(t.split(only_watertight=False)))
 
@@ -132,7 +132,7 @@ if __name__ == "__main__":
     with mp.get_context("spawn").Pool(3, maxtasksperchild=6) as p:
         rows = sorted(p.map(job, list(T), chunksize=1), key=lambda r: r["file"])
     bad = [r for r in rows if not (r["watertight"] and r["fits"] and r["bodies"] == 1)]
-    keep = ["file", "qty", "size", "walls", "infill", "supports", "grams_each"]
+    keep = ["file", "qty", "size", "layer", "walls", "infill", "supports", "grams_each"]
     with open(ROOT / "docs" / "print-list.csv", "w", newline="") as f:
         w = csv.DictWriter(f, keep, extrasaction="ignore"); w.writeheader(); w.writerows(rows)
     for r in rows:

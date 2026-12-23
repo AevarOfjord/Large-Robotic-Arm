@@ -36,7 +36,6 @@ def place_names():
         "shoulder_stop": ("turret", lambda: lift(arm.shoulder_stop(), CAPZ)),
         "shoulder_gearbox": ("turret", lambda: lift(arm.shoulder_body(), ZL)),
         "upper_link": ("upper", arm.upper_link),
-        "upper_belly": ("upper", arm.upper_belly),
         "upper_cover": ("upper", arm.upper_cover),
         "fore_upper": ("fore", arm.fore_upper),
         "fore_lower": ("fore", arm.fore_lower),

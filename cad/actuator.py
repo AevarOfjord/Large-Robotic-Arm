@@ -7,6 +7,7 @@ front face: the motor body fills w = -40..0 and the output turns at w = END.
 
 The ring gear stays still and is part of the housing. Planets turn on 5 mm steel pins.
 """
+import math
 from dataclasses import dataclass
 import cadquery as cq
 from shapes import *
@@ -41,7 +42,7 @@ class Size:
         out, w = [], 7.0
         for i, h in enumerate(self.width):
             last = i == len(self.width) - 1
-            t = 8.0 if last else 5.0
+            t = (10.0 if self.name == "large" else 8.0) if last else 5.0
             out.append((w, w + h, w + h + 0.5, w + h + 0.5 + t))   # planet, planet top, carrier
             w += h + 0.5 + t + 0.5
         top = out[-1][3]
@@ -51,8 +52,8 @@ class Size:
         return out, b1, b2, face, face + self.cavity
 
 
-LARGE = Size("large", (STAGES["shoulder 1"], STAGES["shoulder 2"]), (10, 14), 62.0, B10, 6, 17.0, CAVITY)
-MEDIUM = Size("medium", (STAGES["base/elbow"],) * 2, (10, 14), 40.0, B10, 5, 17.0, CAVITY)
+LARGE = Size("large", (STAGES["shoulder 1"], STAGES["shoulder 2"]), (10, 21), 62.0, B10, 6, 17.0, CAVITY)
+MEDIUM = Size("medium", (STAGES["base/elbow"],) * 2, (10, 19), 40.0, B10, 5, 17.0, CAVITY)
 SMALL = Size("small", (STAGES["wrist tilt"],), (12,), 31.0, B06, 3, 9.5, 11.0)
 FLANGE_T = 5.0
 
@@ -115,11 +116,26 @@ def sun(size):
     return teeth(sn, m, S, a - 0.4, b, SHAFT - 1.2).cut(bore)
 
 
+def tooth_radii(z, m, shift):
+    r = [math.hypot(*p) for p in gear(z, m, shift, THIN).exterior.coords]
+    return min(r), max(r)
+
+
+def cone(r0, r1, z0, h):
+    return cq.Workplane("XY", origin=(0, 0, z0)).circle(r0).workplane(offset=h).circle(r1).loft()
+
+
+HUB = 1.5
+
+
 def planet(size, stage):
     m, _, p, _ = size.stages[stage]
     a, b = size.z()[0][stage][:2]
     holes = [(9, *q) for q in ring(m * p * 0.29, 5)] if m * p > 30 else []
-    return teeth(p, m, -S, a, b, PIN_RUN, holes)
+    if stage == 0:
+        return teeth(p, m, -S, a, b, PIN_RUN, holes)
+    # stands on a short hub, so that its teeth pass above the flare of the gear below
+    return teeth(p, m, -S, a + HUB, b, PIN_RUN, holes).union(cyl(PIN_RUN + 4, a, a + HUB + 0.1).cut(cyl(PIN_RUN, a, a + 2)))
 
 
 def carrier(size, stage):
@@ -129,7 +145,7 @@ def carrier(size, stage):
     c = dist(st)
     _, top, c0, c1 = zs[stage]
     last = stage == len(zs) - 1
-    s = cyl(2 * (c + 6.2), c0, c1)
+    s = cyl(2 * (c + (6.2 if size is SMALL else 8)), c0, c1)
     if last:
         bore = size.bearing[0]
         s = s.union(cyl(bore + 5, c1, b1)).union(cyl(bore + FIT_JOURNAL, c1, e))
@@ -142,19 +158,27 @@ def carrier(size, stage):
                 s = s.cut(cyl(PIN_PRESS, e - 11, e, q))
     else:
         m, sn, p, r = size.stages[stage + 1]
-        s = s.union(teeth(sn, m, S, c1 - 0.05, zs[stage + 1][1], 0.8))
+        # The teeth start on a 45 degree bevel above a round neck. Fused straight to the disc they peel off it.
+        lo, hi = tooth_radii(sn, m, S)
+        top = zs[stage + 1][1]
+        trim = cone(lo, hi + 0.1, c1 + 2.0, hi + 0.1 - lo).union(cyl(2 * hi + 1, c1 + 2.0 + hi + 0.1 - lo, top))
+        s = s.union(teeth(sn, m, S, c1 + 2.0, top, 0.8).intersect(trim)).union(cyl(2 * lo, c1 - 0.05, c1 + 3.5))
+        s = s.union(cone(lo + 2.2, lo + 0.7, c1 - 0.02, 0.7)).union(cone(lo + 0.7, lo, c1 + 0.67, 1.2))
     for q in ring(c, 3):
         s = s.cut(cyl(PIN_PRESS, c0 - 1, c1, q))
-    return s if last and len(zs) > 1 else s.cut(cyl(6.5, c0 - 1, 26))      # room for the end of the motor shaft
+    return s if last and len(zs) > 1 else s.cut(cyl(6.0, c0 - 1, 25))      # room for the end of the motor shaft
 
 
 OUT_START = 30
 
 
+PIN_L = {"large": (15, 30), "medium": (15, 25), "small": (20,)}       # standard dowel lengths, pushed right home
+
+
 def pins(size, stage):
     """5 mm steel dowels: length is planet width plus carrier thickness."""
     a, b, c0, c1 = size.z()[0][stage]
-    return [cyl(5, a, c1 - 0.2, q) for q in ring(dist(size.stages[stage]), 3)]
+    return [cyl(5, max(a, c1 - 0.1 - PIN_L[size.name][stage]), c1 - 0.1, q) for q in ring(dist(size.stages[stage]), 3)]
 
 
 def cap(size, r_flange, outline=None, screws=()):
@@ -163,7 +187,7 @@ def cap(size, r_flange, outline=None, screws=()):
     f0 = fc - FLANGE_T
     od = size.bearing[1]
     s = outline if outline is not None else cyl(2 * r_flange, f0, fc)
-    s = s.union(cyl(od + 9 if size is LARGE else 2 * size.body_r, b1 - 0.3, fc))
+    s = s.union(cyl(od + 24 if size is LARGE else 2 * size.body_r, b1 - 0.3, fc))
     s = s.cut(cyl(od + FIT_BEARING, b1 - 1, fc - 3)).cut(cyl(size.bearing[0] + 8, b1 - 1, fc))
     for q in body_screws(size):
         s = s.cut(cyl(M3, b1 - 1, fc, q)).cut(cyl(6.2, f0 + 2.2, fc, q))

@@ -10,7 +10,7 @@ from assembly import frames
 ROOT = Path(__file__).parent.parent
 WHITE, DARK, ORANGE, STEEL, GOLD = "#e9ebee", "#30343b", "#f0702a", "#aeb4bc", "#e0a93a"
 COL = {"floor": DARK, "base_shell": WHITE, "rear_panel": DARK, "deck": DARK, "turntable": WHITE, "turret": WHITE,
-       "turret_back": DARK, "shoulder_cap": DARK, "upper_link": WHITE, "upper_cover": ORANGE, "upper_belly": WHITE,
+       "turret_back": DARK, "shoulder_cap": DARK, "upper_link": WHITE, "upper_cover": ORANGE,
        "fore_upper": WHITE, "fore_lower": WHITE, "elbow_cap": DARK, "tilt_cup": DARK, "tilt_cap": DARK, "tilt_collar": DARK,
        "wrist_body": WHITE, "motor_flange": DARK, "nose": WHITE, "roll_hub": DARK, "grip_body": DARK, "grip_lid": WHITE,
        "jaw_a": ORANGE, "jaw_b": ORANGE}

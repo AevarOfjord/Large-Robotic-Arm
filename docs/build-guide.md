@@ -23,7 +23,7 @@ Check that your motor shafts have a flat and stick out about 24 mm.
 
 ## 2. Build and test the shoulder first
 
-The shoulder carries the most load, so prove it before printing the rest. It needs about 1 kg of plastic, one motor, two 6810 bearings, and all these parts are used in the finished arm.
+The shoulder carries the most load, so prove it before printing the rest. It needs about 1.3 kg of plastic, one motor, two 6810 bearings, and all these parts are used in the finished arm.
 
 Print the `shoulder_*` files from `1-gearboxes` and `3-shoulder`, one `journal_sleeve_6810`, `bearing_spacer_6810_shoulder`, `turret` and `upper_link`.
 
@@ -35,10 +35,10 @@ Print the `shoulder_*` files from `1-gearboxes` and `3-shoulder`, one `journal_s
 | Weight at 205 mm | Same as |
 |---|---|
 | 1 kg | a first try |
-| 3.8 kg | the finished arm straight out, empty |
-| 4.7 kg | the finished arm straight out with 330 g |
+| 3.9 kg | the finished arm straight out, empty |
+| 4.6 kg | the finished arm straight out with 260 g |
 
-Write down the most it lifts without skipping, and how far the end moves by hand with the motor holding. If it cannot lift 3.8 kg, stop there. The arm needs changes before you print more.
+Write down the most it lifts without skipping, and how far the end moves by hand with the motor holding. Then leave 3.9 kg hanging level for an hour and look for cracks, creep or a tilted output. If it cannot lift 3.9 kg, or anything cracks, stop there. The arm needs changes before you print more.
 
 ## 3. Buy
 
@@ -49,22 +49,27 @@ Motors and the 12 V supply are left out because you have them. The controller, w
 | 6810 bearing, 50x65x7 | 6 | base, shoulder, elbow |
 | 6806 bearing, 30x42x7 | 3 | 2 wrist tilt, 1 wrist roll |
 | Steel dowel pin 5x15 | 9 | first gear stage |
-| Steel dowel pin 5x20 | 18 | 12 last gear stage, 6 outputs |
+| Steel dowel pin 5x20 | 9 | 3 wrist gears, 6 outputs |
+| Steel dowel pin 5x25 | 6 | last gear stage, base and elbow |
+| Steel dowel pin 5x30 | 3 | last gear stage, shoulder |
 | Magnet 6x3 mm | 5 | home sensors |
 | A3144 hall sensor | 5 | home sensors |
 | MG90S metal-gear servo | 1 | gripper |
 | M4 heat-set insert | 24 | 18 outputs, 6 turret |
 | M3 heat-set insert | 14 | 4 tilt output, 4 roll hub, 6 floor |
-| M4x16 cap screw | 18 | outputs |
+| M4x20 cap screw | 12 | shoulder and elbow outputs |
+| M4 washer, 9 mm across | 12 | under the M4x20 |
+| M4x16 cap screw | 6 | base output |
 | M4x12 cap screw | 6 | turntable to turret |
 | M3x5 | 3 | tilt motor cover |
 | M3x6 | 24 | 20 motors, 4 tilt collar |
-| M3x8 | 17 | 6 floor, 4 upper link underside, 4 gripper, 3 rear panel |
+| M3x8 | 13 | 6 floor, 4 gripper, 3 rear panel |
 | M3x8 set screw, no head | 1 | roll hub |
 | M3x10 | 13 | 8 upper cover, 4 gripper lid, 1 base stop |
 | M3x10 countersunk | 4 | wrist body |
-| M3x12 | 48 | 6 shoulder gearbox, 7 shoulder cap, 7 elbow cap, 7 tilt cap, 6 deck, 9 turret back, 6 end stops |
-| M3x16 | 7 | forearm halves |
+| M3x12 | 35 | 6 shoulder gearbox, 7 shoulder cap, 7 tilt cap, 6 deck, 9 turret back |
+| M3x16 | 21 | 7 elbow cap, 7 forearm halves, 7 end stops |
+| M3 washer, 7 mm across | 7 | forearm halves |
 | M3x25 | 10 | 6 tilt gearbox, 4 wrist nose |
 | M3x30 | 12 | base and elbow gearboxes |
 | M3 nut | 1 | roll hub |
@@ -75,12 +80,12 @@ All M3 and M4 screws are cap head unless noted. Use the servo's own screws for t
 
 ## 4. Print
 
-Print everything in PETG, 0.2 mm layers, 0.4 mm nozzle. The motors run hot enough to soften PLA. Files are already the right way up.
+Print everything in PETG with a 0.4 mm nozzle and 0.2 mm layers. **Four files need 0.12 mm layers:** `shoulder_carrier_1`, `medium_carrier_1`, `shoulder_output` and `medium_output`. Thinner layers are what brings their strength up to the goal. The motors run hot enough to soften PLA. Files are already the right way up.
 
-- [`print-list.csv`](print-list.csv) gives quantity, walls and infill for each file. A number after `_x` in the name is also the quantity.
+- [`print-list.csv`](print-list.csv) gives quantity, layer height, walls and infill for each file. The load tests assume these settings, so do not lower them. A number after `_x` in the name is also the quantity.
 - Only `wrist_body`, `grip_body` and `jaw` need supports.
 - `upper_link` and `upper_cover` take up 250x250 mm diagonally. Turn the brim off, or they will not fit the 256 mm bed.
-- The estimate is 3.4 kg of plastic, so plan for four 1 kg spools.
+- The estimate is 4.2 kg of plastic, so plan for five 1 kg spools.
 
 Melt the M3 and M4 inserts in before assembly: 6 M4 in each large output, 6 M4 in the turret floor, 4 M3 in the wrist output, 4 M3 in the roll hub and 6 M3 in the floor tabs. Glue a magnet into each of the five round pockets: turntable underside, both lugs on the upper link, wrist nose underside and the back of the roll hub.
 
@@ -94,10 +99,10 @@ Build four: base, shoulder, elbow, wrist tilt. The wrist one has a single stage,
 
 1. Screw the motor to the back of the housing with 4 M3x6 from inside.
 2. Push the small sun gear onto the shaft, lined up with the flat.
-3. Press the steel pins into the carriers so they stick out on the flat side, away from the gear or shaft. Use 5x15 for the first carrier and 5x20 for the output, including the wrist's.
+3. Press the steel pins into the carriers so they stick out on the flat side, away from the gear or shaft. Use 5x15 for every first carrier. For the outputs use 5x30 in the shoulder, 5x25 in the base and elbow, and 5x20 in the wrist. Push each pin right home, level with the far side of the disc.
 4. Grease the three first-stage planets and stand them in the housing around the sun, evenly spaced. Lower the first carrier so its pins go into them. The gear on top of it drives the next stage.
 5. Push the bearings into the cap from the gear side: bearing, spacer, bearing. Push the output through them from the same side. The shoulder's spacer is the thicker one.
-6. Grease the last three planets and stand them around the driving gear in the same way.
+6. Grease the last three planets and stand them around the driving gear in the same way. In the shoulder, base and elbow, the short round hub on each planet faces down, towards the first stage.
 7. Lower the cap and output onto the housing so the pins go into the planets. Turn the output a little until everything seats without force.
 8. Screw the cap down: M3x12 for the shoulder, M3x30 for base and elbow, M3x25 for the wrist.
 9. Turn the output slowly by hand through a full turn. It should feel even. If it binds, raise `THIN` in `cad/shapes.py` and reprint the gears.
@@ -117,23 +122,22 @@ The caps are different: `deck` for the base, `shoulder_cap`, `elbow_cap` and `ti
 
 1. Bolt the turntable to the turret from underneath with 6 M4x12. You cannot reach these screws later.
 2. Put a journal sleeve on the base output. Set the turntable on it, tap in 2 dowels, and fit 6 M4x16 from inside the turret.
-3. Glue the sensor into the shoulder cap and lay its lead in the groove. Screw on the shoulder stop with 3 M3x12.
+3. Glue the sensor into the shoulder cap and lay its lead in the groove. Screw on the shoulder stop with 5 M3x16.
 4. Slide the shoulder gearbox into the turret from the front and fix the cap with 7 M3x12.
 5. Leave the turret back off until the cables are in.
 
 ## 8. Upper arm
 
-1. Screw the belly plate to the underside of the upper link with 4 M3x8.
-2. Put a journal sleeve on the shoulder output, then the link. Tap in 2 dowels and fit 6 M4x16.
+Put a journal sleeve on the shoulder output, then the link. Tap in 2 dowels and fit 6 M4x20 with M4 washers.
 
 ## 9. Forearm
 
-1. Fit the elbow stop and sensor to the elbow cap as at the shoulder. Screw the elbow gearbox into `fore_upper` with 7 M3x12.
+1. Glue the sensor into the elbow cap as at the shoulder, and screw on the elbow stop with 2 M3x16. Screw the elbow gearbox into `fore_upper` with 7 M3x16.
 2. Put the wrist gearbox into `fore_lower` and fix its cap with 7 M3x12.
 3. Glue the wrist sensor into the post on the tilt collar. Screw the collar on with 4 M3x6.
-4. Join the forearm halves with 7 M3x16, with the motor leads inside.
+4. Join the forearm halves with 7 M3x16 and M3 washers, with the motor leads inside.
 5. Slide the round cover over the wrist motor and fix it with 3 M3x5 from the side.
-6. Put a journal sleeve on the elbow output and bolt it to the upper link with 2 dowels and 6 M4x16.
+6. Put a journal sleeve on the elbow output and bolt it to the upper link with 2 dowels, 6 M4x20 and M4 washers.
 
 ## 10. Wrist and gripper
 
