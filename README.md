@@ -2,7 +2,7 @@
 
 An enclosed 3D-printed robotic arm for a Bambu Lab A1, driven by five 17HS4401 NEMA 17 steppers on a 12 V supply.
 
-**Status:** designed, fully assembled in CAD with every screw and bought part, and load tested in simulation. Nothing has been printed yet, so real fit, strength, play and lifting power are unknown. Print the fit coupon and build the shoulder first.
+**Status:** designed, fully assembled in CAD with every screw and bought part, and load tested in simulation. Nothing has been printed yet, so real fit, strength, play and lifting power are unknown. Print the two test pieces and build the shoulder first.
 
 ![The arm](docs/arm.png)
 
@@ -43,6 +43,8 @@ These are estimates for one part at a time, for a typical PETG print. They can b
 They bolt straight onto the motors and fit inside a closed body. In [How To Mechatronics' tests](https://howtomechatronics.com/how-it-works/what-is-the-best-3d-printed-drive-for-your-next-robotic-project/), printed planetary gears kept running while a printed cycloidal drive wore out after about 2 hours.
 
 Wrist roll has no gearbox because it carries almost no load.
+
+The planet gears come in four fits. The normal files should leave about 0.4° of free play at the shoulder and 0.7° at the base, elbow and wrist tilt, calculated and not measured. A [small gear test](docs/build-guide.md#gear-test-pick-the-tightest-planets-your-printer-can-do) shows whether your printer can go tighter or needs a looser set.
 
 ## Build it
 

@@ -11,6 +11,7 @@ FLIP, STAND, NOSE_DOWN, KEEP = ("x", 180), ("y", -90), ("y", 90), None
 # file: (how to build, turn, quantity, folder, walls, infill %, supports)
 T = {
     "fit_coupon": ("arm.fit_coupon()", KEEP, 1, "0-test-first", 4, 30, ""),
+    "gear_test": ("act.gear_test()", KEEP, 1, "0-test-first", 6, 40, ""),
     # gearboxes
     "shoulder_gearbox": ("arm.shoulder_body()", KEEP, 1, "1-gearboxes", 5, 40, ""),
     "shoulder_sun": ("act.sun(L)", KEEP, 1, "1-gearboxes", 6, 100, ""),
@@ -70,6 +71,10 @@ for n, f, z, q in (("bearing_spacer_6810", "bearing_spacer(M)", 0, 2), ("bearing
                    ("journal_sleeve_6810", "journal_sleeve(M)", 0, 3), ("bearing_spacer_6806", "bearing_spacer(S)", 0, 1),
                    ("journal_sleeve_6806", "journal_sleeve(S)", 0, 1)):
     T[n] = (f"act.{f}", KEEP, q, "1-gearboxes", 5, 100, "")
+# the planets again in the fits that the model does not use; print these instead if gear_test says so
+import shapes
+SPARE = {f"{n}_fit{f}": (T[n][0][:-1] + f", {f})", *T[n][1:3], f"1-gearboxes-other-fits/fit-{f}", *T[n][4:])
+         for f in shapes.FITS if f != shapes.FIT for n in T if "planet" in n}
 LAYER = {"shoulder_carrier_1": 0.12, "medium_carrier_1": 0.12, "shoulder_output": 0.12, "medium_output": 0.12}     # mm; every other part is 0.2
 RHO = 1.27e-3            # g/mm3, PETG
 
@@ -105,7 +110,7 @@ def job(n):
     import arm
     import cadquery as cq
     from meshes import to_trimesh
-    src, turn, q, folder, walls, infill, sup = T[n]
+    src, turn, q, folder, walls, infill, sup = (T | SPARE)[n]
     s = eval(src, dict(act=act, arm=arm, L=act.LARGE, M=act.MEDIUM, S=act.SMALL))
     d = ROOT / "step"
     d.mkdir(exist_ok=True)
@@ -131,13 +136,14 @@ def job(n):
 
 if __name__ == "__main__":
     with mp.get_context("spawn").Pool(3, maxtasksperchild=6) as p:
-        rows = sorted(p.map(job, list(T), chunksize=1), key=lambda r: r["file"])
-    bad = [r for r in rows if not (r["watertight"] and r["fits"] and r["bodies"] == 1)]
+        rows = sorted(p.map(job, [*T, *SPARE], chunksize=1), key=lambda r: r["file"])
+    bad = [r for r in rows if not (r["watertight"] and r["fits"] and r["bodies"] == (15 if "gear_test" in r["file"] else 1))]
     keep = ["file", "qty", "size", "layer", "walls", "infill", "supports", "grams_each"]
     with open(ROOT / "docs" / "print-list.csv", "w", newline="") as f:
         w = csv.DictWriter(f, keep, extrasaction="ignore"); w.writeheader(); w.writerows(rows)
     for r in rows:
         print(r["file"], r["qty"], r["size"], r["grams_each"], "bed", r["bed_cm2"])
+    rows = [r for r in rows if "other-fits" not in r["file"]]
     print(f"{len(rows)} files, {sum(r['qty'] for r in rows)} pieces, {sum(r['qty']*r['grams_each'] for r in rows)/1000:.2f} kg")
     print("PROBLEMS:", bad or "none")
     sys.exit(bool(bad))

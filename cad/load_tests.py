@@ -16,7 +16,7 @@ import arm
 from actuator import LARGE, MEDIUM, SMALL
 from arm import L1, L2
 from sizing import HOLD, G, frames, load
-from shapes import THIN, polar, ring
+from shapes import FIT, FITS, THIN, polar, ring
 
 H = -arm.TABLE_Y
 PAYLOAD = 0.290
@@ -31,11 +31,11 @@ WORK = {"shoulder": 9.7, "elbow": 3.9, "tilt": 0.8}
 UNEVEN = 1.5          # one planet carries this much more than its third
 
 
-def flank(z, m, shift):
+def flank(z, m, shift, thin=THIN):
     """Middle of the small face near the top of a tooth's working side: (radius, degrees), and the tooth pitch."""
     from gears import gear
     rp = z * m / 2
-    P = [(math.hypot(*p), math.degrees(math.atan2(p[1], p[0]))) for p in gear(z, m, shift, THIN).exterior.coords]
+    P = [(math.hypot(*p), math.degrees(math.atan2(p[1], p[0]))) for p in gear(z, m, shift, thin).exterior.coords]
     P = sorted(p for p in P if 0 < p[1] < 180 / z)
     want = rp + 0.35 * m + shift * m / 2
     for a, b in zip(P, P[1:]):
@@ -149,7 +149,7 @@ def tests():
         for kind, tq, target, secs in (("hold", WORK[tag], AGAIN, LONG), ("stall", MAX[tag], STALL, SHORT)):
             F = round(tq / (3 * c) * 1000 / 2 * UNEVEN, 1)
             word = "working" if kind == "hold" else "jammed"
-            x, y = flank(pl, m, -act.S)
+            x, y = flank(pl, m, -act.S, FITS[FIT][0])
             add(f"{tag}_planet_{kind}", f"{tag.capitalize()} planet: {word}", f"{tag}_planet_2_0",
                 [{"name": "Pin", "faces": [[0, 0, mid]]}],
                 [{"name": "Sun tooth", "faces": [r1([x, y, mid])], "newtons": [0, F, 0]},

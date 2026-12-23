@@ -716,7 +716,7 @@ def fit_coupon():
     s = s.cut(cyl(65 + FIT_BEARING, 2.6, 9, (37, 39))).cut(cyl(58, 0, 9, (37, 39)))
     d = cyl(SHAFT, 0, 9).cut(box((SHAFT_FLAT, 9), (-9, 9), (-1, 10)))
     s = s.cut(d.translate((80, 66, 0)))
-    s = s.cut(cyl(PIN_PRESS, 0, 9, (80, 54))).cut(cyl(PIN_RUN, 0, 9, (93, 54)))
+    s = s.cut(cyl(PIN_PRESS, 0, 9, (80, 54)))
     s = s.cut(cyl(TAP3, 0, 9, (80, 42))).cut(cyl(M3, 0, 9, (93, 42)))
     s = s.cut(cyl(INSERT3, 0, 9, (80, 29))).cut(cyl(INSERT4, 0, 9, (93, 29)))
     s = s.cut(cyl(MAG, 9 - MAG_H, 9, (80, 14)))

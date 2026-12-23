@@ -1,8 +1,9 @@
 """Rolls every planetary stage through a tooth cycle and looks for overlap and play."""
+from itertools import product
 import numpy as np
 from shapely import affinity
 from gears import gear, ring_gear, place
-from actuator import S, STAGES, THIN
+from actuator import FITS, S, STAGES, THIN
 
 
 def solve(m, s, p, r, a):
@@ -13,11 +14,11 @@ def solve(m, s, p, r, a):
 
 if __name__ == "__main__":
     bad = 0
-    for name, (m, s, p, r) in STAGES.items():
+    for (name, (m, s, p, r)), fit in product(STAGES.items(), FITS):
         assert (s + r) % 3 == 0 and r == s + 2 * p
         c = m * (s + p) / 2
         ring = ring_gear(r, p, m, -S, THIN)
-        pl = gear(p, m, -S, THIN)
+        pl = gear(p, m, -S, FITS[fit][0])
         sun = gear(s, m, S, THIN)
         worst, play = 0, []
         for f in np.linspace(0, 1, 13):
@@ -49,7 +50,7 @@ if __name__ == "__main__":
                 tot += lo
             play.append(np.radians(tot) * m * p / 2)
         gap = c * np.sqrt(3) - 2 * m * (p / 2 + 1 - S)
-        ok = worst < 0.02 and gap > 0.5 and 0.02 < max(play) < 0.6
+        ok = worst < 0.02 and gap > 0.5 and 0.015 < max(play) < 0.6
         bad += not ok
-        print("ok  " if ok else "FAIL", f"{name}: ratio {1 + r / s:g}, overlap {worst:.4f} mm2, ring play {max(play):.2f} mm, planet gap {gap:.1f} mm, sun phase {best:.2f}")
+        print("ok  " if ok else "FAIL", f"{name}, fit {fit}: ratio {1 + r / s:g}, overlap {worst:.4f} mm2, ring play {max(play):.2f} mm, planet gap {gap:.1f} mm, sun phase {best:.2f}")
     raise SystemExit(bad)

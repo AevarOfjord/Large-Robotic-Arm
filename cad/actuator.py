@@ -139,14 +139,50 @@ def cone(r0, r1, z0, h):
 HUB = 1.5
 
 
-def planet(size, stage):
+def planet(size, stage, fit=FIT):
     m, _, p, _ = size.stages[stage]
     a, b = size.z()[0][stage][:2]
+    thin, bore = FITS[fit]
     holes = [(9, *q) for q in ring(m * p * 0.29, 5)] if m * p > 30 else []
     if stage == 0:
-        return teeth(p, m, -S, a, b, PIN_RUN, holes)
+        return teeth(p, m, -S, a, b, bore, holes, thin)
     # stands on a short hub, so that its teeth pass above the flare of the gear below
-    return teeth(p, m, -S, a + HUB, b, PIN_RUN, holes).union(cyl(PIN_RUN + 4, a, a + HUB + 0.1).cut(cyl(PIN_RUN, a, a + 2)))
+    return teeth(p, m, -S, a + HUB, b, bore, holes, thin).union(cyl(bore + 4, a, a + HUB + 0.1).cut(cyl(bore, a, a + 2)))
+
+
+def play(size, fit=FIT):
+    """Free turn at the output in degrees, both ways together, with the motor held.
+
+    A planet leans on the sun one way and on the ring the other, so the gaps at both meshes add up to one
+    full gap. Its loose pin hole comes on top. Earlier stages count less by the ratio after them.
+    """
+    thin, bore = FITS[fit]
+    slack = 2 * THIN + 2 * thin + bore - 5
+    out = 0
+    for st in size.stages:
+        out = out / (1 + st[3] / st[1]) + math.degrees(slack / dist(st))
+    return out
+
+
+def gear_test():
+    """One real gear stage, 8 mm tall, with a set of planets in each fit. A planet has as many dots as its fit number."""
+    m, sn, p, r = STAGES["base/elbow"]
+    c = dist(STAGES["base/elbow"])
+    out = [cyl(78, 0, 8).cut(ring_teeth_cut(r, p, m, -S, -1, 9)).translate((-40, 42, 0))]
+    plate = cyl(72, 0, 8)                      # stands in for the carrier; pins tap out again from below
+    for q in [(0, 0), *ring(c, 3)]:
+        plate = plate.cut(cyl(PIN_PRESS, -1, 9, q))
+    out.append(plate.translate((40, 42, 0)))
+    sun = cyl(24, 0, 5).cut(box((10.5, 13), (-1, 1), (-1, 6))).union(teeth(sn, m, S, 4.9, 14, 1.0)).cut(cyl(FITS[2][1], 1.5, 15))
+    out.append(sun.translate((-40, 42, 0)))
+    for f, (thin, bore) in FITS.items():
+        dots = [(1.6, *polar(6.2, 90 - 40 * i)) for i in range(f)]
+        for k in range(3):
+            out.append(teeth(p, m, -S, 0, 8, bore, dots, thin).translate((28 * f - 70, -14 - 28 * k, 0)))
+    s = out[0]
+    for o in out[1:]:
+        s = s.add(o)
+    return cq.Workplane(obj=cq.Compound.makeCompound([x for x in s.vals()]))
 
 
 def carrier(size, stage):
@@ -271,4 +307,5 @@ def motor(shaft=0.0):
 if __name__ == "__main__":
     for s in (LARGE, MEDIUM, SMALL):
         zs, b1, b2, fc, e = s.z()
-        print(f"{s.name}: {s.ratio:g}:1, {2*s.body_r:g} mm across, face {fc:g}, output {e:g}")
+        print(f"{s.name}: {s.ratio:g}:1, {2*s.body_r:g} mm across, face {fc:g}, output {e:g}, play by fit "
+              + ", ".join(f"{f}: {play(s, f):.2f}" for f in FITS) + " degrees")

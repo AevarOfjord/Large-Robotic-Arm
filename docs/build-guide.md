@@ -4,16 +4,19 @@ Nothing here has been built yet. In the CAD model, every screw was checked for g
 
 Open `Large Robotic Arm` in Fusion while you build. Parts have the same names there as the print files, and you can hide covers to see where each screw goes.
 
-## 1. Print the fit coupon
+## 1. Print the two test pieces
 
-Print `stl/0-test-first/fit_coupon.stl` in the PETG you will use for the arm, then try your real parts in it.
+Both are in `stl/0-test-first`. Print them in the PETG you will use for the arm: dry, and after a flow calibration for that spool. Keep the same settings for the real gears.
+
+### Fit coupon
+
+Try your real parts in `fit_coupon.stl`.
 
 | Feature | Should feel like | If not, change in `cad/shapes.py` |
 |---|---|---|
 | Big round pocket: 6810 bearing | presses in by hand | `FIT_BEARING` |
 | D-shaped hole: motor shaft | firm push | `SHAFT`, `SHAFT_FLAT` |
 | Tight 5 mm hole: steel pin | needs a tap or a clamp | `PIN_PRESS` |
-| Loose 5 mm hole: steel pin | spins freely, no wobble | `PIN_RUN` |
 | Two holes: M3 screw | one cuts its own thread, one is clearance | `TAP3`, `M3` |
 | Two wider holes: M3 and M4 inserts | insert sits on top, then melts in | `INSERT3`, `INSERT4` |
 | Small shallow pocket: 6x3 magnet | push fit | `MAG` in `cad/arm.py` |
@@ -21,13 +24,33 @@ Print `stl/0-test-first/fit_coupon.stl` in the PETG you will use for the arm, th
 
 After a change, run `build.py` and `export.py` again.
 
+### Gear test: pick the tightest planets your printer can do
+
+`gear_test.stl` is one gear stage at real size with 12 small planet gears, three in each of four fits. The dots on a gear give its fit number. The planets touch every other gear in the gearbox and turn on the pins, so changing them alone sets the play.
+
+![The gear test](gear-test.png)
+
+1. Trim any lip off the first layer. Tap four 5x20 pins into the plate, flush with its underside. You get them back afterwards by tapping them out from below.
+2. Stand three fit 1 planets on the outer pins and the small gear with the knob on the middle one. Lower the ring over them.
+3. Hold the plate and turn the knob through at least five full turns. It should turn evenly with two fingers, with no tight spot.
+4. If it binds, or a gear will not go onto its pin, try fit 2, then 3, then 4. Use the first one that turns evenly. If you cannot decide between two, take the looser one, because the gears grow a little when the motor is warm.
+
+| Fit | Total play at the shoulder | Base and elbow | Wrist tilt | Print these planets |
+|---|---|---|---|---|
+| 1, tightest | 0.2° | 0.3° | 0.3° | `1-gearboxes-other-fits/fit-1` |
+| 2 | 0.4° | 0.7° | 0.7° | `1-gearboxes`, the normal files |
+| 3 | 0.6° | 1.0° | 1.0° | `1-gearboxes-other-fits/fit-3` |
+| 4, loosest | 0.8° | 1.3° | 1.4° | `1-gearboxes-other-fits/fit-4` |
+
+The play is calculated from the gaps in the design. Your prints will differ, so use the table to compare the fits. At 550 mm reach, 0.7° at the base is about 6 mm at the gripper. If you use fit 1, 3 or 4, leave out the planet files in `1-gearboxes`.
+
 Check that your motor shafts have a flat and stick out about 24 mm.
 
 ## 2. Build and test the shoulder first
 
 The shoulder carries the most load, so prove it before printing the rest. It needs about 1.3 kg of plastic, one motor, two 6810 bearings, and all these parts are used in the finished arm.
 
-Print the `shoulder_*` files from `1-gearboxes` and `3-shoulder`, one `journal_sleeve_6810`, `bearing_spacer_6810_shoulder`, `turret` and `upper_link`.
+Print the `shoulder_*` files from `1-gearboxes` and `3-shoulder` (with the planets your gear test chose), one `journal_sleeve_6810`, `bearing_spacer_6810_shoulder`, `turret` and `upper_link`.
 
 1. Build the shoulder gearbox (section 5) and screw it into the turret (section 7, steps 3 and 4).
 2. Clamp the turret's flat bottom to a bench so that the arm can swing clear of the edge.
@@ -84,6 +107,7 @@ All M3 and M4 screws are cap head unless noted. Use the servo's own screws for t
 
 Print everything in PETG with a 0.4 mm nozzle and 0.2 mm layers. **Four files need 0.12 mm layers:** `shoulder_carrier_1`, `medium_carrier_1`, `shoulder_output` and `medium_output`. Thinner layers are what brings their strength up to the goal. The motors run hot enough to soften PLA. Files are already the right way up.
 
+- Print only one fit of planets, the one your gear test chose.
 - [`print-list.csv`](print-list.csv) gives quantity, layer height, walls and infill for each file. The load tests assume these settings, so do not lower them. A number after `_x` in the name is also the quantity.
 - Only `wrist_body`, `grip_body` and `jaw` need supports.
 - `upper_link` and `upper_cover` take up 250x250 mm diagonally. Turn the brim off, or they will not fit the 256 mm bed.
@@ -108,7 +132,7 @@ Build four: base, shoulder, elbow, wrist tilt. The wrist one has a single stage,
 6. Grease the last three planets and stand them around the driving gear in the same way. In the shoulder, base and elbow, the short round hub on each planet faces down, towards the first stage.
 7. Lower the cap and output onto the housing so the pins go into the planets. Turn the output a little until everything seats without force.
 8. Screw the cap down: M3x12 for the shoulder, M3x30 for base and elbow, M3x25 for the wrist.
-9. Turn the output slowly by hand through a full turn. It should feel even. If it binds, raise `THIN` in `cad/shapes.py` and reprint the gears.
+9. Turn the output slowly by hand through a full turn. It should feel even. If it binds, print the planets again in the next looser fit. The rest of the gearbox stays the same.
 
 The caps are different: `deck` for the base, `shoulder_cap`, `elbow_cap` and `tilt_cap`. The housings differ too: `medium_gearbox_base` and `medium_gearbox_elbow`.
 

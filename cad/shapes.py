@@ -9,12 +9,16 @@ FIT_JOURNAL = -0.05     # added to every printed journal inside a bearing
 SHAFT = 5.10            # motor shaft bore, a push fit
 SHAFT_FLAT = 2.05       # flat distance from the shaft centre
 PIN_PRESS = 4.95        # planet pin hole in the carrier
-PIN_RUN = 5.20          # planet pin hole in the planet
 M3, M4 = 3.4, 4.4       # clearance holes
 TAP3 = 2.7              # M3 screw cutting its own thread in plastic
 INSERT3, INSERT4 = 4.1, 5.6   # brass heat-set inserts
 NUT3, NUT3H = 5.8, 2.6
-THIN = 0.04             # taken off each tooth flank; raise it if gears bind
+THIN = 0.04             # taken off each tooth flank of every gear except the planets
+
+# Planets touch both the sun and the ring and turn on the pins, so they alone set the play in a gearbox.
+# They come in four fits, tightest first: (taken off each planet tooth flank, pin hole). gear_test shows which one a printer can do.
+FITS = {1: (-0.02, 5.05), 2: (0.0, 5.10), 3: (0.02, 5.15), 4: (0.04, 5.20)}
+FIT = 2                 # the fit used in the model
 
 B10, B06 = (50, 65, 7), (30, 42, 7)     # 6810 and 6806 bearings
 MOT = 42.3
