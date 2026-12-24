@@ -275,10 +275,11 @@ def journal_sleeve(size):
     return cyl(b + 5, 0, e - b2 - size.bearing[2]).cut(cyl(b + 0.3, 0, 40))
 
 
-def assembled(size, prefix="", turn=0.0):
+def assembled(size, prefix="", turn=0.0, plug=0.0):
     """Printed parts in place, w axis up. Planets are spun so that the teeth mesh.
 
     `turn` is how far the output has turned; every gear in front of it turns along.
+    `plug` is the way the motor's connector points.
     """
     th = [turn]                     # angle of each carrier, last stage first
     for m, sn, pl, rg in size.stages[:0:-1]:
@@ -302,7 +303,7 @@ def assembled(size, prefix="", turn=0.0):
     p[f"{prefix}bearing_b"] = _bearing(size.bearing, b2)
     p[f"{prefix}spacer"] = bearing_spacer(size).translate((0, 0, b1 + size.bearing[2]))
     p[f"{prefix}sleeve"] = journal_sleeve(size).translate((0, 0, b2 + size.bearing[2]))
-    p[f"{prefix}motor"] = motor(sun_turn)
+    p[f"{prefix}motor"] = spin(motor(sun_turn - plug), plug)
     return p
 
 

@@ -25,9 +25,12 @@ TITLE = {"base": "Base", "turret": "Turret", "upper": "Upper arm", "fore": "Fore
 SIZES = {"base": MEDIUM, "shoulder": LARGE, "elbow": MEDIUM, "tilt": SMALL}
 SHORT = {"base": "medium", "shoulder": "shoulder", "elbow": "medium", "tilt": "wrist"}
 METAL, BRASS, BLACK = "#b8bec6", "#c9a24a", "#30343b"
-STATIC_BOUGHT = {"motor": "NEMA 17 motor 17HS4401", "motor_b": "NEMA 17 motor 17HS4401 (shaft turned)", "bearing_6810": "Bearing 6810, 50x65x7", "bearing_6806": "Bearing 6806, 30x42x7",
+STATIC_BOUGHT = {"motor": "NEMA 17 motor 17HS4401", "motor_b": "NEMA 17 motor 17HS4401 (shaft turned)", "motor_c": "NEMA 17 motor 17HS4401 (shaft turned 90)", "motor_d": "NEMA 17 motor 17HS4401 (shaft turned 180)", "bearing_6810": "Bearing 6810, 50x65x7", "bearing_6806": "Bearing 6806, 30x42x7",
                  "pin_15": "Steel dowel pin 5x15", "pin_20": "Steel dowel pin 5x20", "pin_25": "Steel dowel pin 5x25", "pin_30": "Steel dowel pin 5x30",
                  "needle": "Needle bearing HK0509, 5x9x9"}
+
+
+SHAFT = {0: "motor", 270: "motor_b", 90: "motor_c", 180: "motor_d"}       # degrees the shaft is turned against the connector
 
 
 def shelf(file, title):
@@ -107,10 +110,10 @@ def build_list():
         for m, sn, pl, rg in size.stages[:0:-1]:
             th.insert(0, th[0] * (1 + rg / sn))
         sun_turn = th[0] * (1 + size.stages[0][3] / size.stages[0][1])
-        assert sun_turn % 360 in (0, 270)
-        mfile = "motor" if sun_turn % 360 == 0 else "motor_b"      # the same motor with its shaft turned to suit
+        plug = asm.PLUG[tag]                                       # which way its connector faces
+        mfile = SHAFT[round(sun_turn - plug) % 360]                # the same motor with its shaft turned to suit
         hardware = lambda *a, inst: put(*a, inst, "Gearbox")
-        put(mfile, STATIC_BOUGHT[mfile], "#30343b", own, o, f"{tag}_motor", "Gearbox")
+        put(mfile, STATIC_BOUGHT[mfile], "#30343b", own, o @ rot([0, 0, 1], plug), f"{tag}_motor", "Gearbox")
         bf = "bearing_6810" if big else "bearing_6806"
         put(bf, STATIC_BOUGHT[bf], METAL, own, o @ move(z=b1), f"{tag}_bearing_a", "Gearbox")
         put(bf, STATIC_BOUGHT[bf], METAL, own, o @ move(z=b2), f"{tag}_bearing_b", "Gearbox")
@@ -165,8 +168,8 @@ def write(job):
     _, _, seen, _ = build_list()
     if name in seen:
         s = hw.shape(seen[name])
-    elif name == "motor_b":
-        s = act.motor(270)
+    elif name in SHAFT.values():
+        s = act.motor(next(k for k, v in SHAFT.items() if v == name))
     elif name.startswith("pin_"):
         s = act.cyl(5, 0, int(name[4:])).faces("<Z or >Z").edges().chamfer(0.4)
     elif name in shared():

@@ -130,7 +130,7 @@ def job(n):
     foot = t.area_faces[fz].sum()
     return dict(file=f"{folder}/{name}.stl", qty=q, size="x".join(f"{v:.0f}" for v in hi - lo), walls=walls, infill=infill,
                 supports=sup, layer=LAYER.get(n, 0.2), grams_each=round(mass(t, walls, infill), 1), watertight=t.is_watertight,
-                fits=bool(max(hi[:2] - lo[:2]) <= 250 and hi[2] <= 250), bed_cm2=round(foot / 100, 1),
+                fits=bool(max(hi[:2] - lo[:2]) <= 252 and hi[2] <= 250), bed_cm2=round(foot / 100, 1),
                 bodies=len(t.split(only_watertight=False)))
 
 

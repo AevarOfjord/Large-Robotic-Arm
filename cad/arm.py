@@ -349,7 +349,7 @@ def shoulder_body():
 
 
 # ================= upper arm =================
-U_R0, U_R1 = 57.0, 48.0
+U_R0, U_R1 = 57.0, 49.5        # the elbow end leaves room for 18 wires to fold inside it, see cables.py
 UZ = (CAPZ + 1.0, HUBZ, HUBZ + 12, HUBZ + 31)      # rim, plate, plate top, cover top
 U_COVER = capsule_points(U_R0, U_R1, L1, 10.5, [("a", 180), ("a", 110), ("a", 250), ("t", 102), ("u", 102),
                                               ("b", 70), ("b", -70), ("b", 0)])
@@ -362,7 +362,7 @@ def upper_link():
     holes = output_holes(h, t, t - 0.01, 11.6)
     s = s.cut(holes).cut(holes.translate((L1, 0, 0)))
     s = s.cut(sector(39, 53, -28, 28, h - 1, t + 1))
-    s = s.cut(sector(38, 44.6, 152, 208, h - 1, t + 1).translate((L1, 0, 0)))
+    s = s.cut(sector(38, 46.1, 152, 208, h - 1, t + 1).translate((L1, 0, 0)))
     for st, x in ((SH_STOP, 0), (EL_STOP, L1)):
         hm, mu = st["half_moving"], st["mu"]
         r0, r1, r2 = STOP_R[st["joint"]]
@@ -386,13 +386,13 @@ def upper_cover():
 
 
 # ================= forearm =================
-A_R0, A_R1 = 48.0, 38.0
+A_R0, A_R1 = 49.5, 38.0
 AZ = (-80.5, -42.0, CAPZ - act.FLANGE_T)      # floor, split, roof
 X_END = 150.0
 A_W, A_WL = 3.0, 2.5 # forearm side walls, upper and lower half; thin because every gram out here costs payload
 TILT_FACE = -37.0
 A_JOIN = capsule_points(A_R0, A_R1, L2, 5.2, [("a", 180), ("a", 110), ("a", 250), ("t", 60), ("u", 60), ("t", 135), ("u", 135)])
-A_CAP = [(44.2, a) for a in (40, 80, 120, 180, 240, 280, 320)]
+A_CAP = [(45.7, a) for a in (40, 80, 120, 180, 240, 280, 320)]
 A_LID = [(205 + x, y) for x, y in (polar(34.2, a) for a in (60, 0, 300, 100, 260))] +         capsule_points(A_R0, A_R1, L2, 3.8, [("t", 156), ("u", 156)])
 
 
@@ -418,15 +418,15 @@ def fore_upper():
     s = s.edges("|Z and >X").chamfer(8)
     inner = _fore(A_W, a, b - 3).intersect(box((-60, X_END - A_W), (-60, 60), (a, b)))
     s = s.cut(inner.edges("|Z and >X").chamfer(7))
-    s = s.cut(cyl(2 * (A_R0 - W), b - 4, b)).cut(sector(38, 50, -22, 22, b - 4, b))
+    s = s.cut(cyl(2 * (A_R0 - W), b - 4, b)).cut(sector(38, 51.5, -22, 22, b - 4, b))
     # columns run up to the roof because the part is printed roof down
     s = s.union(_columns([polar(r, g) for r, g in A_CAP], b - 24, b, [(41, 0)]))
     for r, g in A_CAP:          # fade each column into the wall
-        p, q = polar(r, g), polar(46.2, g)
+        p, q = polar(r, g), polar(47.7, g)
         w = [cq.Wire.makeCircle(d, cq.Vector(*c, z), cq.Vector(0, 0, 1)) for d, c, z in ((4.9, p, b - 23.9), (1.0, q, b - 40))]
         s = s.union(cq.Workplane(obj=cq.Solid.makeLoft(w, True)).intersect(_fore(0, a, b)).cut(cyl(82, a, b, (0, 0))))
     s = s.union(_columns(A_JOIN, a, b - 0.5, [(41, 0)]))
-    s = s.cut(sector(38, 50, -22, 22, b - 25, b))
+    s = s.cut(sector(38, 51.5, -22, 22, b - 25, b))
     for r, g in A_CAP:
         s = s.cut(cyl(TAP3, b - 18, b, polar(r, g)))
     for p in A_JOIN:
@@ -438,13 +438,13 @@ def elbow_cap():
     fc = face(MEDIUM)
     o = chamfer(cyl(2 * A_R0, fc - 5, fc), ">Z", 1)
     s = act.cap(MEDIUM, A_R0, o, [polar(r, a) for r, a in A_CAP])
-    s = s.cut(sector(38, 46.5, -20, 20, 0, fc + 1))
+    s = s.cut(sector(38, 48, -20, 20, 0, fc + 1))
     return _cap_extras(s, fc, EL_STOP)
 
 
 def elbow_body():
     s = act.body(MEDIUM)
-    return s.cut(sector(38, 50, -20, 20, 0, 90))
+    return s.cut(sector(38, 51.5, -20, 20, 0, 90))
 
 
 def fore_lower():
@@ -453,7 +453,7 @@ def fore_lower():
     s = s.union(_columns(A_JOIN, a + 2, b, [(41, 0)])).union(_columns(A_LID, a + 2, b, [(31.7, L2)]))
     s = s.union(cyl(2 * A_R1 - 4, a, a + 20, (L2, 0)))
     s = s.cut(cyl(63.4, a, b, (L2, 0))).cut(cyl(68.4, a, a + 11.2, (L2, 0)))
-    s = s.cut(act.cone(34.2, 31.7, a + 11.19, 2.5).translate((L2, 0, 0)))
+    s = s.cut(act.cone(34.3, 31.7, a + 11.1, 2.6).translate((L2, 0, 0)))
     for i in range(5):
         s = s.cut(box((-16 + 7 * i, -13 + 7 * i), (-16, 16), (a - 1, a + 4)))
     for p in A_JOIN:
@@ -461,6 +461,7 @@ def fore_lower():
     for p in A_LID:
         s = s.cut(cyl(TAP3, b - 14, b, p))
     s = s.cut(box((L2 - 46, L2 - 30), (-6, 6), (a + 4, a + 13)))     # tilt motor lead
+    s = s.cut(box((L2 - 36, L2 - 30), (-6, 6), (a - 1, a + 5)))
     for g in CUP_SCREWS:
         q = xcyl(M3, 30, 40, (0, a + 7)).union(xcyl(6.2, A_R1 - 1.6, 45, (0, a + 7)))
         s = s.cut(q.rotate((0, 0, 0), (0, 0, 1), g).translate((L2, 0, 0)))
@@ -489,6 +490,7 @@ T_HALF = 25.0
 TI_STOP = dict(joint="wrist", a0=0, sgn=-1, half_moving=T_HALF, mu=180)
 TI_LUG = (18.4, 21.4)
 TI_MAG_R = 33.5
+TI_SKIRT = 27.0                     # inside of the dust skirt
 
 
 def tilt_cap():
@@ -509,10 +511,10 @@ COLLAR_SCREWS = [polar(33.5, a) for a in (30, 330, 150, 210)]
 def tilt_collar():
     """Dust skirt, end stop, sensor post and cable hood for the wrist. Local z from the cap face."""
     s = cyl(74, 0, 2).cut(cyl(2 * TI_LUG[0], 0, 2)).intersect(cyl(74, 0, 2).union(box((-60, 0), (-30, 30), (0, 2))))
-    s = s.union(cyl(57, 0, 10.2).cut(cyl(52, 0, 10.2)))
+    s = s.union(cyl(57, 0, 10.2).cut(cyl(2 * TI_SKIRT, 0, 10.2)))
     a, b, _ = stops(**TI_STOP)
-    s = s.union(sector(*TI_LUG, a, b, 0, 10))
-    s = s.union(box((-47, -24), (-10, 10), (0, 9.4)).cut(cyl(52, 0, 10)))
+    s = s.union(sector(TI_LUG[0], TI_SKIRT + 0.5, a, b, 0, 10))         # tied into the skirt: on its own it snaps when the motor jams
+    s = s.union(box((-47, -24), (-10, 10), (0, 9.4)).cut(cyl(2 * TI_SKIRT, 0, 10)))
     s = s.cut(box((-45, -20), (-8, 8), (-1, 7.6)).cut(cyl(43.4, -1, 11)))
     h = stops("wrist", 0, -1, 5, 0)[2]
     post = cyl(8, 0, 8.6, (TI_MAG_R, 0)).union(box((26.5, 36.5), (-4, 4), (0, 8.6)))
@@ -521,7 +523,8 @@ def tilt_collar():
     s = s.cut(cyl(3.6, -1, 5, polar(31.4, h - 13)))
     for q in COLLAR_SCREWS:
         s = s.cut(cyl(M3, -1, 12, q)).cut(cyl(6.2, 2, 12, q))
-    return s.cut(cyl(52, 2, 12).cut(cyl(2 * TI_LUG[1] + 0.2, 2, 12)))
+    s = s.cut(sector(TI_LUG[1] + 0.2, TI_SKIRT, 165, 306, 1, 3))      # the wires fold here; the stop is on the other side
+    return s.cut(cyl(2 * TI_SKIRT, 2, 12).cut(cyl(2 * TI_LUG[1] + 0.2, 2, 12)).cut(sector(TI_LUG[0], TI_SKIRT + 0.5, a, b, 0, 12)))
 
 
 # ================= wrist and roll joint =================
@@ -539,6 +542,7 @@ def wrist_body():
     s = full.cut(box((-21, 21), (-21.4, 21.4), (-21.4, 21.4)))
     s = s.cut(box((-25, -20), (-19, 19), (-21.4, 28)))          # behind the motor
     s = s.cut(box((-25, 21), (-15, 15), (21, 30)))              # connector and servo lead
+    s = s.cut(box((-22, -6), (-10, 10), (29, 31.6)))            # lets the motor's wires turn over the top of its connector
     for y, z in NOSE:
         s = s.union(xcyl(7.2, 4, 20, (y, z)).intersect(full)).cut(xcyl(TAP3, 4, 21, (y, z)))
     for q in ring(SMALL.bolt_r, 4, act.OUT_START):              # countersunk M3

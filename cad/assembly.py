@@ -64,6 +64,7 @@ def place_names():
 
 
 ROLL_PLUG = 90
+PLUG = {"base": 180, "shoulder": 270, "elbow": 0, "tilt": 180}     # each motor is fitted with its connector towards its cable
 PIN_SPIN = 90
 
 
@@ -77,7 +78,7 @@ def actuators():
             ("tilt", SMALL, "fore", "wrist", lambda s: lift(s, ZS, L2), lambda s: lift(s, ZS))):
         last = f"carrier{len(size.stages)}"
         # in the zero pose the upper arm stands a quarter turn from the shoulder gearbox's own zero
-        for n, s in act.assembled(size, turn=90 if tag == "shoulder" else 0).items():
+        for n, s in act.assembled(size, turn=90 if tag == "shoulder" else 0, plug=PLUG[tag]).items():
             if n == "body":
                 continue
             mv = n in (last, "sleeve")

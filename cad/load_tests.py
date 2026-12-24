@@ -119,6 +119,29 @@ def tests():
             at_shoulder if tag == "shoulder" else [{"name": "Output screws", "faces": at_elbow}],
             [{"name": "Hits the stop", "faces": [xz((p[0] + x, p[1]), -(cap + 8))], "newtons": xz(d, 0)}], STALL, SHORT, [inst])
 
+    # ---- wrist end stop, on the collar whose floor is thinned for the cables
+    import hardware as hw
+    st = arm.TI_STOP
+    a, b, _ = arm.stops(**st)
+    rl = sum(arm.TI_LUG) / 2
+    F = MAX["tilt"] / rl * 1000
+    C = np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]], float)
+    m = hw.frame((L2, 0, arm.TILT_FACE))
+    at = lambda p, h: r1(C @ (m @ [p[0], p[1], h, 1])[:3])
+    d = push(st, a, rl, F)
+    add("tilt_stop", "Wrist end stop", "tilt_collar",
+        [{"name": f"Screw {i + 1}", "faces": [at(head(q, 2.4), 2)],
+          "between": {"x": sorted(at((q[0] + e, 0), 0)[0] for e in (-3, 3)), "z": sorted(at((0, q[1] + e), 0)[2] for e in (-3, 3))}} for i, q in enumerate(arm.COLLAR_SCREWS)] +
+        [{"name": "On the cap", "faces": [at((0, 28), 0)], "rests": True}],
+        [{"name": "Wrist hits the stop", "faces": [at(polar(rl, a), 8)], "newtons": r1(C @ m[:3, :3] @ [d[0], d[1], 0])}], STALL, SHORT, ["wrist_body"])
+
+    lo = 180 + arm.T_HALF                  # the end of the moving lug that comes round to the stop
+    p, d = polar(rl, lo), push(st, lo, rl, F)
+    R = lambda p, h: r1(C @ [p[0], p[1], h])
+    add("tilt_lug", "Wrist stop lug", "wrist_body",
+        [{"name": f"Output screw {i + 1}", "faces": [R(head(q, 2.45), -22.375)]} for i, q in enumerate(ring(SMALL.bolt_r, 4, act.OUT_START))],
+        [{"name": "Hits the stop", "faces": [R(p, -30)], "newtons": r1(C @ [d[0], d[1], 0])}], STALL, SHORT, ["tilt_collar"])
+
     # ---- outputs, in the gearbox's own axis
     for tag, size, body in (("shoulder", LARGE, "shoulder_output"), ("elbow", MEDIUM, "elbow_output"), ("tilt", SMALL, "tilt_output")):
         zs, b1, b2, fc, e = size.z()
@@ -226,6 +249,7 @@ def tests():
     add("finger", "Gripper finger", "jaw_a",
         [{"name": "Slide", "faces": [[79, -15.271, 3], [87, -15.4, 15]]}],
         [{"name": "Grip", "faces": [[120.215, 3.667, -0.15], [125.387, 3.667, -1.6], [130.806, 3.667, -2.3]], "newtons": r1([0, 0, -F])}], AGAIN, LONG, ["servo", "grip_pinion"])
+    del T["tilt_output_hold"]           # 3D Builds takes 30 tests; this one has the most to spare (6.7 against 3)
     return T
 
 

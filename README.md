@@ -34,7 +34,7 @@ The arm weighs about 6.6 kg, of which about 4.3 kg is printed.
 
 ## Load tests
 
-Seventeen printed parts were tested in simulation under 29 loads: the full working load held for 100 hours, and a jammed joint with the motor pulling as hard as it can. The goal was 3 times the load for work and 2 times for a jam. Every part reaches its goal. The closest are the shoulder's inner sun gear and the turret, at 3.06 and 3.01. The upper arm sags about 1.2 mm.
+Nineteen printed parts were tested in simulation under 30 loads: the full working load held for 100 hours, and a jammed joint with the motor pulling as hard as it can. The goal was 3 times the load for work and 2 times for a jam. Every part reaches its goal. The closest are the turret and the shoulder's inner sun gear, at 3.02 and 3.06. The upper arm sags about 1.2 mm.
 
 These are estimates for one part at a time, for a typical PETG print. They can be off by a factor of two. They do not cover screws, melted-in inserts, press fits, bearings, wear, heat, knocks or a poor print. Do the [shoulder test](docs/build-guide.md#2-build-and-test-the-shoulder-first) before you print the rest, and have someone qualified look the arm over before you rely on it.
 
@@ -76,12 +76,15 @@ python fit_check.py screws   # every screw seats, grips and hits nothing
 python fit_check.py access   # screw and driver can reach their place when it is time to fit them
 python fit_check.py order    # every part slides into place, step by step (sequence.py)
 python fit_check.py motion   # screws, sensors and electronics clear everything as the arm moves
+python route.py            # finds a way for every cable inside each link
+python cables.py runs      # those cables against every part
+python cables.py folds     # the loops in the joints against every part, stop to stop
 python hardware.py         # shopping list of everything that is modelled
 python check_grip.py       # servo fit and jaw travel
 python export.py           # writes stl/, step/ and docs/print-list.csv
 python sizing.py           # weight and payload
 python to_builds.py DIR     # writes the arm as a 3D Builds project
-python load_tests.py DIR    # adds the 29 load tests to that project
+python load_tests.py DIR    # adds the 30 load tests to that project
 python power.py            # power supply enclosure: checks, STEP and STL (docs/power-supply.md)
 python to_fusion.py DIR     # writes the parts and joints; fusion_build.py saves each part as its own Fusion file and joins them in one assembly
 python render.py           # pictures; on a machine with no screen: xvfb-run -a python render.py

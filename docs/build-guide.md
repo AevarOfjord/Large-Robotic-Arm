@@ -116,7 +116,7 @@ Print everything in PETG with a 0.4 mm nozzle and 0.2 mm layers. **Four files ne
 - Print only one fit of planets, the one your gear test chose.
 - [`print-list.csv`](print-list.csv) gives quantity, layer height, walls and infill for each file. The load tests assume these settings, so do not lower them. A number after `_x` in the name is also the quantity.
 - Only `wrist_body`, `grip_body` and `jaw` need supports.
-- `upper_link` and `upper_cover` take up 250x250 mm diagonally. Turn the brim off, or they will not fit the 256 mm bed.
+- `upper_link` and `upper_cover` take up 251x251 mm diagonally, which leaves 2 mm on each side of the 256 mm bed. Turn the brim and skirt off, or they will not fit.
 - `base_shell` stands upside down on its top edge, so its thick places grow out of the wall without supports.
 - Measure your rear switch before you print `rear_panel`. The hole is 20.2 mm with a small key notch at the top. The notch is worked out from the text of the maker's drawing and has not been checked against a real switch. Allow about 35 mm behind the panel for its plugs.
 - Measure your controller board before you print `base_shell`. The base motor's underside hangs 45 mm above the table, so nothing on the middle of the board may stand taller than about 30 mm above it.
@@ -189,12 +189,46 @@ Put a journal sleeve on the shoulder output, then the link. Tap in 2 dowels and 
 
 ## 11. Cables
 
-Cables loop in a hidden ring-shaped space at each joint. Leave about 200 mm of slack at the base and 120 mm at the shoulder and elbow.
+![The wires and the hidden parts](cables.png)
 
-1. Run everything from the forearm through the slot at the elbow, along the upper link, through the shoulder slot and trough, and down through the turntable.
-2. With power off, swing each joint gently from stop to stop. Nothing should pull tight or pinch.
-3. Fit the upper cover with 8 M3x10 and the turret back with 9 M3x12.
-4. Push in the printed plugs to hide the screws: 17 large and 7 small. The 4 thin wrist ones are already in.
+At each joint the wires lie flat in a hidden ring-shaped space. They run along one face, turn over in a single fold, and come back along the other face. The fold rolls round at half the joint's speed, so nothing stretches. The Cables tab of the 3D model shows it moving.
+
+**Use thin silicone wire.** Ordinary 24 AWG motor cable is too thick to fold inside the elbow and wrist.
+
+| Cable | Wires | Cut to | Runs from the controller to |
+|---|---|---|---|
+| Base motor | 4 x 24 AWG | 200 mm | base motor, no joint |
+| Shoulder motor | 4 x 24 AWG | 570 mm | through the base |
+| Elbow motor | 4 x 28 AWG | 1330 mm | through base, shoulder, elbow |
+| Wrist tilt motor | 4 x 28 AWG | 1460 mm | through base, shoulder, elbow |
+| Wrist roll motor | 4 x 28 AWG | 1520 mm | through base, shoulder, elbow, wrist |
+| 5 V and ground | 2 x 28 AWG | 1530 mm | servo and the four sensors beyond the base share this pair |
+| Servo signal, roll sensor signal | 1 x 28 AWG each | 1530 mm | wrist |
+| Elbow and tilt sensor signals | 1 x 28 AWG each | 1400 mm | forearm |
+| Shoulder sensor signal | 1 x 28 AWG | 600 mm | shoulder |
+| Servo lead through the roll joint | 3 x 30 AWG | 250 mm | wrist to servo |
+| Sensor leads in the printed grooves | 3 x 30 AWG | 200 mm | each sensor to the bundle |
+
+The lengths hold 100 mm to spare, for both ends together. The 28 AWG wire must be the soft silicone kind with many fine strands (0.08 mm), about 1.2 mm across. Measure yours: at more than 1.3 mm it will not fit the shoulder and elbow.
+
+1. Leave the controller plugs off until the end. The wires go through the slots with bare ends.
+2. Run everything from the forearm through the slot at the elbow, along the upper link, through the shoulder slot and trough, and down through the turntable.
+3. At every joint, put it in the middle of its travel. Lay the wires side by side like a ribbon, with one fold, and tie them just outside both slots so that this much wire is between the ties:
+
+| Joint | Wires | Rows | Wire between the slots |
+|---|---|---|---|
+| Base | 23 | 2 | 173 mm |
+| Shoulder | 18 | 3 | 255 mm |
+| Elbow | 18 | 3 | 240 mm |
+| Wrist tilt | 8 | 2 | 48 mm |
+| Wrist roll | 3 | 1 | 100 mm |
+
+4. With power off, swing each joint slowly from stop to stop and watch the fold. Nothing may pull tight, pinch or cross over. If it does, retie it before you go on.
+5. Crimp the plugs on. Check every motor coil with a meter before you connect it.
+6. Fit the upper cover with 8 M3x10 and the turret back with 9 M3x12.
+7. Push in the printed plugs to hide the screws: 17 large and 7 small. The 4 thin wrist ones are already in.
+
+The folds bend to 2 to 4 mm radius, which is tight. How many moves the wires last is not known, so treat them as a wearing part. If a motor stutters in one position of a joint, suspect a broken wire there and switch off.
 
 ## 12. First power-up
 
