@@ -78,25 +78,26 @@ def shape(i):
     if i.kind == "pin":
         return cyl(5, 0, i.length).faces("<Z or >Z").edges().chamfer(0.4)
     if i.kind == "plug":
-        return arm.plug(i.data["d"], i.data["l"])
+        return arm.plug(**i.data)
     if i.kind == "magnet":
         return cyl(6, 0, 3)
     if i.kind == "sensor":              # TO-92 hall sensor lying flat, marked face up, legs towards +x
         s = box((-1.6, 1.6), (-2.05, 2.05), (-1.55, 0))
         for y in (-1.27, 0, 1.27):
-            s = s.union(box((1.4, 7.0), (y - 0.2, y + 0.2), (-1.0, -0.6)))
+            leg = box((1.4, 2.8), (y - 0.2, y + 0.2), (-1.0, -0.6)).union(box((2.4, 2.8), (y - 0.2, y + 0.2), (-7, -0.6)))
+            s = s.union(leg if i.data.get("bent") else box((1.4, 7.0), (y - 0.2, y + 0.2), (-1.0, -0.6)))
         return s
     return i.data["build"]()
 
 
-def screws(name, label, group, f, pts, seat, down, size, length, into, through=(), washer=False, **data):
-    """Screws along the frame's z. down=True: the head is at the larger z."""
+def screws(name, label, group, f, pts, seat, down, size, length, into, through=(), washer=False, flush=False, **data):
+    """Screws along the frame's z. down=True: the head is at the larger z. flush: countersunk, with its flat top at `seat`."""
     out = []
     s = 1 if down else -1
     for k, (x, y) in enumerate(pts, 1):
         z = seat + (s * WASHER[size][2] if washer else 0)
         m = f @ frame((x, y, z), (0, 0, s), (1, 0, 0))
-        out.append(Item(f"{name}_{k}", label, group, m, "screw", size, length, into, tuple(through), data))
+        out.append(Item(f"{name}_{k}", label, group, m, "countersunk" if flush else "screw", size, length, into, tuple(through), data))
         if washer:
             out.append(Item(f"{name}_washer_{k}", f"{size} washer, {WASHER[size][0]:g} mm across", group,
                             f @ frame((x, y, seat), (0, 0, s), (1, 0, 0)), "washer", size))
@@ -112,6 +113,10 @@ def inserts(name, group, f, pts, top, size, into, up=True):
 
 def pan(size, n):
     return f"{size}x{n} cap screw"
+
+
+def flat(size, n):
+    return f"{size}x{n} countersunk screw"
 
 
 CORNERS = [(x, y) for x in (-15.5, 15.5) for y in (-15.5, 15.5)]
@@ -145,17 +150,17 @@ def items():
     # ---- base
     shell, floor = upright(SHELL_Y[0]), upright(TABLE_Y)
     f0 = face(MEDIUM) - act.FLANGE_T
-    I += screws("deck_screw", pan("M3", 12), "base", G["base"], [polar(arm.R_PIL, a) for a in arm.PILLARS], f0 + 2.2, True, "M3", 12, "base_shell", ["deck"])
+    I += screws("deck_screw", flat("M3", 12), "base", G["base"], [polar(arm.R_PIL, a) for a in arm.PILLARS], face(MEDIUM), True, "M3", 12, "base_shell", ["deck"], flush=True)
     a, b, _ = arm.stops("base", 0, 1, arm.B_HALF)
     I += screws("base_stop_screw", pan("M3", 10), "base", G["base"], [polar(86.5, (a + b) / 2)], f0, False, "M3", 10, "base_stop", ["deck"])
     for k, a in enumerate(arm.TABS, 1):
         d = (*polar(1, a), 0)
         radial = lambda r, z: frame((*polar(r, a), z), d, (0, 0, 1))
-        I.append(Item(f"shell_screw_{k}", pan("M3", 8), "base", shell @ radial(arm.R_B - 1.8, 9), "screw", "M3", 8, "floor_insert", ("base_shell",)))
+        I.append(Item(f"shell_screw_{k}", flat("M3", 10), "base", shell @ radial(arm.R_B - 0.4, 9), "countersunk", "M3", 10, "floor_insert", ("base_shell",)))
         I.append(Item(f"floor_insert_{k}", "M3 heat-set insert", "base", floor @ radial(106 - INSERT["M3"][1], arm.FLOOR_T + 9), "insert", "M3", 5.7, "floor"))
     for k, y in enumerate(arm.PANEL_SCREWS, 1):
-        I.append(Item(f"panel_screw_{k}", pan("M3", 8), "base", shell @ frame((arm.PANEL_X - 8, y, arm.PANEL_Z), (-1, 0, 0), (0, 0, 1)),
-                      "screw", "M3", 8, "base_shell", ("rear_panel",)))
+        I.append(Item(f"panel_screw_{k}", flat("M3", 8), "base", shell @ frame((arm.PANEL_X - 8, y, arm.PANEL_Z), (-1, 0, 0), (0, 0, 1)),
+                      "countersunk", "M3", 8, "base_shell", ("rear_panel",)))
     I += screws("board_screw", pan("M3", 8), "base", floor, [(arm.BOARD_X, y) for y in (-36, 36)], arm.FLOOR_T + 6.7, True, "M3", 8, "floor", washer=True)
     I += screws("bench_screw", "M5 screw, for your bench", "base", floor, [polar(88, a) for a in (45, 135, 225, 315)], 2, True, "M5", 25, "", ["floor"])
     # ---- turret
@@ -163,7 +168,7 @@ def items():
     pts = [(x, -z) for x, z in arm.TURRET_BOLTS]
     I += screws("turntable_screw", pan("M4", 12), "turret", tt, pts, 3.4, False, "M4", 12, "turret_insert", ["turntable"])
     I += inserts("turret_insert", "turret", tt, pts, 8, "M4", "turret", up=False)
-    I += screws("shoulder_front_screw", pan("M3", 12), "turret", G["shoulder"], [polar(r, a) for r, a in arm.T_CAP], face(LARGE) - 2.8, True, "M3", 12, "turret", ["shoulder_cap"])
+    I += screws("shoulder_front_screw", flat("M3", 12), "turret", G["shoulder"], [polar(r, a) for r, a in arm.T_CAP], face(LARGE), True, "M3", 12, "turret", ["shoulder_cap"], flush=True)
     I += screws("back_screw", pan("M3", 12), "turret", np.eye(4), arm.T_BACK_IN, arm.T_Z[0] - 4, False, "M3", 12, "turret", ["turret_back"])
     for tag, g, st in (("shoulder", "turret", arm.SH_STOP), ("elbow", "fore", arm.EL_STOP)):
         I += screws(f"{tag}_stop_screw", pan("M3", 16), g, frame((0, 0, CAPZ)), arm.stop_screws(st), 8, True, "M3", 16, f"{tag}_cap", [f"{tag}_stop"])
@@ -172,10 +177,10 @@ def items():
     I += screws("elbow_front_screw", pan("M3", 16), "fore", G["elbow"], [polar(r, a) for r, a in arm.A_CAP], face(MEDIUM) - 2.8, True, "M3", 16, "fore_upper", ["elbow_cap"])
     I += screws("forearm_screw", pan("M3", 16), "fore", np.eye(4), arm.A_JOIN, arm.AZ[1] - 6, False, "M3", 16, "fore_upper", ["fore_lower"], washer=True)
     I += screws("tilt_front_screw", pan("M3", 12), "fore", G["tilt"], [(x - L2, y) for x, y in arm.A_LID], face(SMALL) - 3.2, True, "M3", 12, "fore_lower", ["tilt_cap"])
-    I += screws("collar_screw", pan("M3", 8), "fore", frame((L2, 0, TILT_FACE)), arm.COLLAR_SCREWS, 2, True, "M3", 8, "tilt_cap", ["tilt_collar"])
+    I += screws("collar_screw", flat("M3", 8), "fore", frame((L2, 0, TILT_FACE)), arm.COLLAR_SCREWS, arm.TI_PLATE, True, "M3", 8, "tilt_cap", ["tilt_collar"], flush=True)
     for k, a in enumerate(arm.CUP_SCREWS, 1):
-        x, y = polar(arm.A_R1 - 1.6, a)
-        I.append(Item(f"cup_screw_{k}", pan("M3", 5), "fore", frame((L2 + x, y, arm.AZ[0] + 7), (*polar(1, a), 0), (0, 0, 1)), "screw", "M3", 5, "tilt_cup", ("fore_lower",)))
+        x, y = polar(arm.A_R1 - 0.4, a)
+        I.append(Item(f"cup_screw_{k}", flat("M3", 6), "fore", frame((L2 + x, y, arm.AZ[0] + 7), (*polar(1, a), 0), (0, 0, 1)), "countersunk", "M3", 6, "tilt_cup", ("fore_lower",)))
     # ---- wrist and gripper, along x
     X = frame((0, 0, 0), (1, 0, 0), (0, 1, 0))
     I += screws("roll_motor_screw", pan("M3", 6), "wrist", X, CORNERS, 22.8, True, "M3", 6, "roll_motor", ["motor_flange"])
@@ -185,7 +190,7 @@ def items():
     I += inserts("hub_insert", "grip", X, arm.HUB_BOLTS, arm.HUB_X[1], "M3", "roll_hub")
     gx = arm.GX0
     I += screws("gripper_screw", pan("M3", 8), "grip", X, arm.HUB_BOLTS, 46 + gx, True, "M3", 8, "hub_insert", ["grip_body"])
-    I += screws("lid_screw", pan("M3", 10), "grip", X, arm.GRIP_SCREWS, 84.2 + gx, True, "M3", 10, "grip_body", ["grip_lid_a", "grip_lid_b"])
+    I += screws("lid_screw", flat("M3", 10), "grip", X, arm.GRIP_SCREWS, 86 + gx, True, "M3", 10, "grip_body", ["grip_lid_a", "grip_lid_b"], flush=True)
     # ---- magnets and sensors
     mag = lambda n, g, m: I.append(Item(n, "Magnet 6x3 mm", g, m, "magnet"))
     d = arm.MAG_H
@@ -202,7 +207,7 @@ def items():
     hall("elbow_sensor", "fore", G["elbow"], arm.MAG_R["elbow"], arm.stops(**arm.EL_STOP)[2], face(MEDIUM))
     h = arm.stops("wrist", 0, -1, 5, 0)[2]
     x, y = polar(arm.TI_MAG_R, h)
-    I.append(Item("tilt_sensor", "DRV5023BI hall sensor", "fore", frame((L2 + x, y, TILT_FACE + 8.6), (0, 0, 1), (*polar(1, h + 90), 0)), "sensor"))
+    I.append(Item("tilt_sensor", "DRV5023BI hall sensor", "fore", frame((L2 + x, y, TILT_FACE + arm.TI_SENSOR), (0, 0, 1), (*polar(1, h + 90), 0)), "sensor", data={"bent": True}))
     y, z = polar(20, arm.R_SENS)
     I.append(Item("roll_sensor", "DRV5023BI hall sensor", "wrist", frame((26, y, z), (1, 0, 0), (0, *polar(1, arm.R_SENS))), "sensor"))
     # ---- everything else you buy
@@ -225,15 +230,23 @@ def items():
     other("power_switch", "ZF KCA2ANA1BBB rocker switch", "base", lambda: U(xcyl(19.8, px - 3.05, px + 23).union(
         xcyl(25, px - 5, px - 3.05)).translate((0, 0, 17)), s0))
     # ---- printed plugs over the screws
-    plug = lambda n, d, g, m, l=5: I.append(Item(n, "printed plug", g, m, "plug", data={"d": d, "l": l}))
+    def plug(n, g, m, **k):
+        I.append(Item(n, "printed plug", g, m, "plug", data=k))
     for k, p in enumerate(arm.U_COVER, 1):
-        plug(f"cover_plug_{k}", 6.35, "upper", frame((*p, arm.UZ[3] - 5)))
+        plug(f"cover_plug_{k}", "upper", frame((*p, arm.UZ[3] - 5)))
     for k, p in enumerate(arm.T_BACK_IN, 1):
-        plug(f"back_plug_{k}", 6.35, "turret", frame((*p, -86 + 6 + 5), (0, 0, -1)))
+        if p[1] < arm.T_BOT + 10:
+            plug(f"back_plug_{k}", "turret", frame((*p, -86 + 5), (0, 0, -1)))
+        else:                       # its slanted top lies in the bevel
+            out = np.array(p) / math.hypot(*p) if p[1] > -1 else np.array([math.copysign(1, p[0]), 0])
+            plug(f"back_plug_{k}", "turret", frame((*p, -86 + arm.T_BACK_BEVEL - 4.8 + 6), (0, 0, -1), (*out, 0)), **arm.PLUG_BACK)
     for k, p in enumerate(small, 1):
-        plug(f"wrist_plug_{k}", 6.35, "wrist", frame((*p, 30)), 3)
+        plug(f"wrist_plug_{k}", "wrist", frame((*p, 30)), l=3)
     for k, p in enumerate(arm.A_JOIN, 1):
-        plug(f"forearm_plug_{k}", 7.35, "fore", frame((*p, arm.AZ[0] + 5), (0, 0, -1)))
+        s = (arm.A_R0 - arm.A_R1) / L2
+        c = math.sqrt(1 - s * s)
+        out = np.array(p) / math.hypot(*p) if p[0] * c < abs(p[1]) * s else np.array([s, math.copysign(c, p[1])])
+        plug(f"forearm_plug_{k}", "fore", frame((*p, arm.AZ[0] + 5), (0, 0, -1), (*out, 0)), **arm.PLUG_FORE)
     return I
 
 

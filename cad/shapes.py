@@ -46,6 +46,17 @@ def box(x, y, z):
                                   ).translate((x[0], y[0], z[0]))
 
 
+def csk(p, z_top, z_tip, depth=20):
+    """Clearance hole for a countersunk M3 whose head ends flush at z_top. Opens towards larger z."""
+    c = cq.Workplane("XY", origin=(*p, z_top - 1.9)).circle(1.7).workplane(offset=2.05).circle(3.2).loft()
+    return cyl(M3, z_tip, z_top - 1.8, p).union(c).union(cyl(6.4, z_top + 0.15, z_top + depth, p))
+
+
+def slot(l, w, t0, t1):
+    """Vent slot with round ends, along x, centred, from z = t0 to t1."""
+    return cq.Workplane("XY", origin=(0, 0, t0)).slot2D(l, w).extrude(t1 - t0)
+
+
 def hexa(af, z0, z1, at=(0, 0), turn=0):
     h = cq.Workplane("XY").polygon(6, af / math.cos(math.pi / 6)).extrude(z1 - z0)
     return h.rotate((0, 0, 0), (0, 0, 1), turn).translate((at[0], at[1], z0))

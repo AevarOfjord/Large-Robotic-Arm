@@ -130,7 +130,8 @@ def tests():
     at = lambda p, h: r1(C @ (m @ [p[0], p[1], h, 1])[:3])
     d = push(st, a, rl, F)
     add("tilt_stop", "Wrist end stop", "tilt_collar",
-        [{"name": f"Screw {i + 1}", "faces": [at(head(q, 2.4), 2)],
+        [{"name": f"Screw {i + 1}", "faces": [at(head(q, 2.45), arm.TI_PLATE - 0.875)],   # on the cone under the countersunk head
+         
           "between": {"x": sorted(at((q[0] + e, 0), 0)[0] for e in (-3, 3)), "z": sorted(at((0, q[1] + e), 0)[2] for e in (-3, 3))}} for i, q in enumerate(arm.COLLAR_SCREWS)] +
         [{"name": "On the cap", "faces": [at((0, 28), 0)], "rests": True}],
         [{"name": "Wrist hits the stop", "faces": [at(polar(rl, a), 8)], "newtons": r1(C @ m[:3, :3] @ [d[0], d[1], 0])}], STALL, SHORT, ["wrist_body"])

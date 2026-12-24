@@ -49,13 +49,17 @@ def shelf(file, title):
 def item_file(i):
     if i.kind == "pin":
         return f"pin_{i.length:g}"
-    return re.sub(r"[^a-z0-9]+", "_", i.label.lower()).strip("_") if i.kind != "plug" else {(6.35, 5): "plug_large", (6.35, 3): "plug_wrist", (7.35, 5): "plug_small"}[i.data["d"], i.data["l"]]
+    if i.data.get("bent"):
+        return "hall_sensor_legs_bent"
+    return re.sub(r"[^a-z0-9]+", "_", i.label.lower()).strip("_") if i.kind != "plug" else "plug_" + (i.name.startswith("wrist") and "wrist" or i.name.startswith("forearm") and "small" or i.data and "back" or i.name.startswith("back") and "large_dark" or "large")
 
 
 def item_colour(i):
     n = i.name
     if i.kind == "plug":
-        return "#e8eaed"
+        return {"plug_back": BLACK, "plug_large_dark": BLACK, "plug_large": colour("jaw_a")}.get(item_file(i), "#e8eaed")
+    if i.kind == "countersunk":
+        return "#26282c"
     if i.kind == "insert":
         return BRASS
     return {"sensor": BLACK, "other": {"servo": "#4878c8", "controller": "#1f7a4d", "stop_button": "#c8202c", "nose_bearing": METAL}.get(n, BLACK)}.get(i.kind, METAL)
@@ -86,7 +90,7 @@ def build_list():
             put("bearing_6806", STATIC_BOUGHT["bearing_6806"], METAL, "wrist", F["wrist"] @ move(35.4) @ rot([0, 1, 0], 90), i.name, "Hardware")
             continue
         seen.setdefault(item_file(i), i)
-        title = i.label if i.kind != "plug" else item_file(i)
+        title = i.label + (", legs bent" if i.data.get("bent") else "") if i.kind != "plug" else item_file(i)
         if title.startswith("("):
             title = {"stop_button_nut": "Stop button nut", "power_socket_nut": "Power socket nut"}[i.name]
         file = item_file(i) if not i.label.startswith("(") else i.name

@@ -88,14 +88,16 @@ Motors and the 12 V supply are left out because you have them. The controller, w
 | M4 washer, 9 mm across | 12 | under the M4x20 |
 | M4x16 cap screw | 6 | base output |
 | M4x12 cap screw | 6 | turntable to turret |
-| M3x5 | 3 | tilt motor cover |
 | M3x6 | 20 | motors |
-| M3x8 | 18 | 6 floor, 4 tilt collar, 3 gripper, 3 rear panel, 2 controller board |
+| M3x8 | 5 | 3 gripper, 2 controller board |
 | M3x8 set screw, no head | 1 | roll hub |
-| M3x10 | 17 | 8 upper cover, 8 gripper lid, 1 base stop |
-| M3x10 countersunk | 4 | wrist body |
-| M3x12 | 36 | 7 shoulder gearbox, 7 shoulder cap, 7 tilt cap, 6 deck, 9 turret back |
+| M3x10 | 9 | 8 upper cover, 1 base stop |
+| M3x12 | 23 | 7 shoulder gearbox, 7 tilt cap, 9 turret back |
 | M3x16 | 21 | 7 elbow cap, 7 forearm halves, 7 end stops |
+| M3x6 countersunk, black | 3 | tilt motor cover |
+| M3x8 countersunk, black | 7 | 4 wrist collar, 3 rear panel |
+| M3x10 countersunk, black | 18 | 8 gripper lid, 6 base shell to floor, 4 wrist body |
+| M3x12 countersunk, black | 13 | 7 shoulder cap, 6 deck |
 | M3 washer, 7 mm across | 9 | 7 forearm halves, 2 controller board |
 | M3x25 | 10 | 6 tilt gearbox, 4 wrist nose |
 | M3x30 | 12 | base and elbow gearboxes |
@@ -103,7 +105,7 @@ Motors and the 12 V supply are left out because you have them. The controller, w
 | M5 screw | 4 | floor to bench |
 | Plastic-safe grease | small tube | gears |
 
-All M3 and M4 screws are cap head unless noted. The dowel pins must be **hardened** (DIN 6325 or ISO 8734), because the needle bearings roll straight on them. Soft pins (ISO 2338) wear out. Use the servo's own screws for the servo and pinion. Buy a few spare inserts and screws.
+All M3 and M4 screws are cap head unless noted. The countersunk ones (90° head, ISO 10642) are the screws you can see on the finished arm. Buy them in black steel, so that they match the dark parts. The dowel pins must be **hardened** (DIN 6325 or ISO 8734), because the needle bearings roll straight on them. Soft pins (ISO 2338) wear out. Use the servo's own screws for the servo and pinion. Buy a few spare inserts and screws.
 
 **Optional, for more lift:** a 17HS4023 motor (23 mm long, about 140 g, D-shaped 5 mm shaft) in place of the fifth 17HS4401 at the wrist roll. It weighs half as much at the far end of the arm, which raises the calculated payload from 250 g to 360 g at full stretch. It fits the same parts. It is also weaker, so grip things within about 20 mm of their middle, or they may turn the wrist.
 
@@ -116,11 +118,30 @@ Print everything in PETG with a 0.4 mm nozzle and 0.2 mm layers. **Four files ne
 - Print only one fit of planets, the one your gear test chose.
 - [`print-list.csv`](print-list.csv) gives quantity, layer height, walls and infill for each file. The load tests assume these settings, so do not lower them. A number after `_x` in the name is also the quantity.
 - Only `wrist_body`, `grip_body` and `jaw` need supports.
+- Read [Colours and finish](#colours-and-finish) first. It says what to print in which colour and where to put the seam.
 - `upper_link` and `upper_cover` take up 251x251 mm diagonally, which leaves 2 mm on each side of the 256 mm bed. Turn the brim and skirt off, or they will not fit.
 - `base_shell` stands upside down on its top edge, so its thick places grow out of the wall without supports.
 - Measure your rear switch before you print `rear_panel`. The hole is 20.2 mm with a small key notch at the top. The notch is worked out from the text of the maker's drawing and has not been checked against a real switch. Allow about 35 mm behind the panel for its plugs.
 - Measure your controller board before you print `base_shell`. The base motor's underside hangs 45 mm above the table, so nothing on the middle of the board may stand taller than about 30 mm above it.
 - The estimate is 4.3 kg of plastic, so plan for five 1 kg spools.
+
+### Colours and finish
+
+These choices decide whether the arm looks printed or finished.
+
+| Colour | Parts |
+|---|---|
+| White or light grey | `base_shell`, `turntable`, `turret`, `upper_link`, `fore_upper`, `fore_lower`, `wrist_body`, `nose`, `plug_small`, `plug_wrist` |
+| Dark grey or black | `floor`, `deck`, `rear_panel`, `shoulder_cap`, `turret_back`, `elbow_cap`, `tilt_cap`, `tilt_cup`, `tilt_collar`, `motor_flange`, `roll_hub`, `grip_body`, `grip_lid`, `plug_back`, and 2 of the `plug_large` |
+| One accent colour, orange in the pictures | `upper_cover`, both `jaw`, and the other 8 `plug_large` |
+| Any | everything in `1-gearboxes` and the end stops, because they are hidden |
+
+- Buy all the white from one batch. Two batches rarely match. Matte PETG hides layer lines better than glossy.
+- **Seam:** set it to `Aligned` and paint it onto the side nobody sees: the back of the base and turret, the lower edge of the arm parts, the underside of the wrist.
+- **Face on the bed:** nearly every visible flat face prints on the bed: `deck`, `rear_panel`, `shoulder_cap`, `turret_back`, `upper_cover`, both forearm halves and `tilt_cup`. A textured plate gives them all the same even grain. Wash it with dish soap first, and do not swap plates halfway.
+- **Outer walls:** print the visible parts at 60 mm/s or less on the outer wall. Turn on ironing for `tilt_collar` and the plugs, whose visible side faces up.
+- Remove strings with a quick pass of a heat gun. Do not sand the outside: scratched PETG turns pale.
+- The plugs are meant to sit level with the surface. Turn each `plug_back` and `plug_small` until its slanted top follows the edge around it, then push it home.
 
 Melt the M3 and M4 inserts in before assembly: 6 M4 in each large output, 6 M4 in the turret floor, 4 M3 in the wrist output, 3 M3 in the roll hub and 6 M3 in the floor tabs. Glue a magnet into each of the five round pockets: turntable underside, both lugs on the upper link, wrist nose underside and the back of the roll hub.
 
@@ -152,16 +173,16 @@ The caps are different: `deck` for the base, `shoulder_cap`, `elbow_cap` and `ti
 1. Before you build the base gearbox, screw the base stop to the deck from below with 1 M3x10 and glue in the base sensor.
 2. Bolt the floor to the bench with 4 M5 screws. Tuck one long edge of the board into the two slots, lower the other edge and hold it with 2 M3x8 and M3 washers. Fit the fan and converter.
 3. Fit the power socket, switch and USB socket to the rear panel, and the stop button to the front of the shell.
-4. Lower the shell onto the floor and screw it in from the sides with 6 M3x8.
-5. Wire the base, then lower the deck and gearbox in and fix it with 6 M3x12 from the top.
-6. Screw on the rear panel with 3 M3x8.
+4. Lower the shell onto the floor and screw it in from the sides with 6 countersunk M3x10.
+5. Wire the base, then lower the deck and gearbox in and fix it with 6 countersunk M3x12 from the top.
+6. Screw on the rear panel with 3 countersunk M3x8. The words on it say what each opening is for.
 
 ## 7. Turret and shoulder
 
 1. Bolt the turntable to the turret from underneath with 6 M4x12. You cannot reach these screws later.
 2. Put a journal sleeve on the base output. Set the turntable on it, tap in 2 dowels, and fit 6 M4x16 from inside the turret.
 3. Glue the sensor into the shoulder cap and lay its lead in the groove. Screw on the shoulder stop with 5 M3x16.
-4. Slide the shoulder gearbox into the turret from the front and fix the cap with 7 M3x12.
+4. Slide the shoulder gearbox into the turret from the front and fix the cap with 7 countersunk M3x12. Tighten every visible screw only until its head is level with the plastic.
 5. Leave the turret back off until the cables are in.
 
 ## 8. Upper arm
@@ -172,9 +193,9 @@ Put a journal sleeve on the shoulder output, then the link. Tap in 2 dowels and 
 
 1. Glue the sensor into the elbow cap as at the shoulder. Screw the elbow stop on with 2 M3x16 after the gearbox cap, because it covers one of the cap's screws. Screw the elbow gearbox into `fore_upper` with 7 M3x16.
 2. Put the wrist gearbox into `fore_lower` and fix its cap with 7 M3x12.
-3. Glue the wrist sensor into the post on the tilt collar. Screw the collar on with 4 M3x8.
+3. The wrist sensor goes into the tilt collar from below, so that nothing shows. Bend its legs down 90° close to the body, solder its capacitor across them on the side under the body, and glue it into the pocket with the marked side up against the thin skin. Lay the lead in the groove of the tilt cap. Screw the collar on with 4 countersunk M3x8. It covers the cap screws.
 4. Join the forearm halves with 7 M3x16 and M3 washers, with the motor leads inside.
-5. Slide the round cover over the wrist motor and fix it with 3 M3x5 from the side.
+5. Slide the round cover over the wrist motor and fix it with 3 countersunk M3x6 from the side.
 6. Put a journal sleeve on the elbow output and bolt it to the upper link with 2 dowels, 6 M4x20 and M4 washers.
 
 ## 10. Wrist and gripper
@@ -188,7 +209,7 @@ Put a journal sleeve on the shoulder output, then the link. Tap in 2 dowels and 
 7. Solder the servo's 470 µF capacitor (10 V, 8 mm across, 12 mm long) to the 5 V and ground wires at the servo end of the lead, with the stripe on ground. Cover both joints with heat-shrink. Pass it through the servo's opening and lay it across the space beside the servo, on the opposite side from the lead. It is meant to go in after the 3 gripper screws and before the servo. A 10 mm wide capacitor is too tight.
 8. Fit the servo. **Before you press on the pinion, find out which way it turns.** Send 1000 µs, then 2000 µs. Looking at the shaft, it should turn counter-clockwise. If it turns clockwise, stop: the jaws would open and close the wrong way round.
 9. Set the servo to 1000 µs. Press on the pinion and fit the jaws closed.
-10. Slide the two lid halves in from the sides, behind the fingers, until they overlap in the middle. They are the same part, one turned over. Fit the 4 corner M3x10, open the jaws, then fit the 4 middle ones.
+10. Slide the two lid halves in from the sides, behind the fingers, until they overlap in the middle. They are the same part, one turned over. Fit the 4 corner countersunk M3x10, open the jaws, then fit the 4 middle ones.
 
 ## 11. Cables
 
@@ -229,7 +250,7 @@ The lengths hold 100 mm to spare, for both ends together. The 28 AWG wire must b
 4. With power off, swing each joint slowly from stop to stop and watch the fold. Nothing may pull tight, pinch or cross over. If it does, retie it before you go on.
 5. Crimp the plugs on. Check every motor coil with a meter before you connect it.
 6. Fit the upper cover with 8 M3x10 and the turret back with 9 M3x12.
-7. Push in the printed plugs to hide the screws: 17 large and 7 small. The 4 thin wrist ones are already in.
+7. Push in the printed plugs to hide the screws: 8 orange `plug_large` in the upper cover, 2 dark `plug_large` and 7 `plug_back` in the turret back, and 7 `plug_small` under the forearm. The 4 thin wrist ones are already in.
 
 The folds bend to 2 to 4 mm radius, which is tight. How many moves the wires last is not known, so treat them as a wearing part. If a motor stutters in one position of a joint, suspect a broken wire there and switch off.
 

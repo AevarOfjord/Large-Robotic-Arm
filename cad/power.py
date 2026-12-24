@@ -7,7 +7,7 @@ python power.py checks the fit and writes the STEP and STL files.
 import sys
 from pathlib import Path
 import cadquery as cq
-from shapes import INSERT3, M3, box, xcyl, cyl
+from shapes import INSERT3, M3, box, csk, cyl, slot, xcyl
 
 # ---- measure these on the real parts ----
 CASE = (215, 115, 50)       # supply: length, width, height. The usual size, NOT measured on Aevar's
@@ -42,6 +42,17 @@ def tube(x0, x1, y, z0, z1, r):
     return box((x0, x1), (-y, y), (z0, z1)).edges("|X").fillet(r)
 
 
+def vent(l, t0, t1, at, turn=None):
+    """Air slot with round ends, along x unless turned; at = its middle."""
+    s = slot(l, SLOT, t0, t1)
+    return (s.rotate((0, 0, 0), *turn) if turn else s).translate(at)
+
+
+def words(text, at, size=5.5):
+    """Letters cut 0.5 mm into the panel."""
+    return cq.Workplane(cq.Plane((X2, *at), (0, 1, 0), (1, 0, 0))).text(text, size, -0.5, font="DejaVu Sans", kind="bold")
+
+
 def skids(x0, x1):
     return [box((x0, x1), (s * 48 - 6, s * 48 + 6), (Z0 - W - FOOT, Z0 - W + 1)).edges("|X and <Z").chamfer(2) for s in (-1, 1)]
 
@@ -58,8 +69,8 @@ def rails(x0, x1):
 
 
 def sleeve(vents=True):
-    s = tube(X0, X1, YO, Z0 - W, Z1 + W, 8).cut(tube(X0 + W, X1 + 1, YI, Z0, Z1, 5))
-    for r in rails(X0 + 1, L - 32) + skids(X0, X1):
+    s = tube(X0, X1, YO, Z0 - W, Z1 + W, 8).edges("<X").chamfer(2).cut(tube(X0 + W, X1 + 1, YI, Z0, Z1, 5))
+    for r in rails(X0 + 1, L - 32) + skids(X0 + 2, X1):
         s = s.union(r)
     for sy in (-1, 1):              # end stops
         a, b = sorted((sy * (B / 2 - 14), sy * (YI + 1)))
@@ -71,14 +82,15 @@ def sleeve(vents=True):
             for k in range(-5, 6):
                 y = k * 7.0
                 if abs(abs(y) - 40) > 4.5:
-                    s = s.cut(box((x0, x1), (y - SLOT / 2, y + SLOT / 2), (Z1 - 1, Z1 + W + 1)))
-                    s = s.cut(box((x0, x1), (y - SLOT / 2, y + SLOT / 2), (Z0 - W - 1, Z0 + 1)))
+                    for t in ((Z1 - 1, Z1 + W + 1), (Z0 - W - 1, Z0 + 1)):
+                        s = s.cut(vent(x1 - x0, *t, ((x0 + x1) / 2, y, 0)))
             for z in (12.5, 19, 25, 31, 37.5):
-                s = s.cut(box((x0, x1), (-YO - 1, YO + 1), (z - SLOT / 2, z + SLOT / 2)))
+                s = s.cut(vent(x1 - x0, -YO - 1, YO + 1, ((x0 + x1) / 2, 0, z), ((1, 0, 0), 90)))
         for k in range(-7, 8):
-            s = s.cut(box((X0 - 1, X0 + W + 1), (k * 7 - SLOT / 2, k * 7 + SLOT / 2), (14, 46)))
+            s = s.cut(vent(32, X0 - 1, X0 + W + 1, (0, k * 7, 30), ((0, 1, 0), 90)))
     for x, z in SIDE_SCREWS:
-        s = s.cut(cq.Workplane("XZ", origin=(x, YO + 1, z)).circle(M3 / 2).extrude(2 * YO + 2))
+        for a in (90, -90):         # flush countersunk screws from both sides
+            s = s.cut(csk((0, 0), YO, YI - 1).rotate((0, 0, 0), (1, 0, 0), a).translate((x, 0, z)))
     return s
 
 
@@ -110,6 +122,7 @@ def end():
             s = s.cut(xcyl(INSERT3 if d == 0 else M3, X2 - 10.5 if d == 0 else X2 - 3, X2 + 1, (y + d, ZC)))
     s = s.cut(box((X2 - 14, X2 + 1), (INY - INLET[0] / 2, INY + INLET[0] / 2), (ZC - INLET[1] / 2, ZC + INLET[1] / 2)))
     s = s.cut(xcyl(DC, X2 - 12, X2 + 1, (-MAINS * 28, ZC)))
+    s = s.cut(words("12 V OUT", (-MAINS * 28, ZC + 20))).cut(words("MAINS IN", (INY, ZC + 34), 5))
     for x, z in SIDE_SCREWS:
         for sy in (-1, 1):
             c = cq.Workplane("XZ", origin=(x, sy * (YI - 4) + 6, z)).circle(INSERT3 / 2).extrude(12)
@@ -134,7 +147,7 @@ def lid():
         a, b = sorted((DIV + sy * 1.7, DIV + sy * 3.9))
         s = s.union(box((LAP, OPEN[1] - 1), (a, b), (z - W - 3, z + 0.5)))
     for x, y in LID_SCREWS:
-        s = s.cut(cyl(M3, z - 1, z + W + 1, (x, y)))
+        s = s.cut(csk((x, y), z + W, z - 1))
     return s
 
 

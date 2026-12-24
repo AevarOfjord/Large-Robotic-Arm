@@ -99,7 +99,7 @@ def deck():
     fc = face(MEDIUM)
     f0 = fc - act.FLANGE_T
     o = cyl(2 * R_B, f0, fc).edges(">Z").chamfer(1.5)
-    s = act.cap(MEDIUM, R_B, o, [polar(R_PIL, a) for a in PILLARS])
+    s = act.cap(MEDIUM, R_B, o, [polar(R_PIL, a) for a in PILLARS], flush=True)
     for a in DECK_RIBS:             # carry the arm's tipping load out to the pillars
         rib = cq.Workplane("XZ", origin=(0, 4.5, 0)).polyline(
             [(38.5, f0 + 0.1), (38.5, f0 - 17), (46, f0 - 17), (103, f0 - 0.8), (103, f0 + 0.1)]).close().extrude(9)
@@ -121,7 +121,7 @@ def base_stop():
     return s.cut(cyl(TAP3, -3, 9, polar(86.5, c)))
 
 
-R_T = 96.0
+R_T = 96.0                          # any wider and the parked arm rests on its edge
 TURRET_BOLTS = [(x, z) for x in (-60, 60) for z in (-54, -18, 18)]
 
 
@@ -163,13 +163,14 @@ def base_shell():
     # stop button at the front
     s = s.cut(xcyl(16.3, 90, R_B + 1, (0, 21))).cut(xcyl(27, R_B - 5, R_B + 1, (0, 21))).cut(xcyl(27, 90, 102, (0, 21)))
     # fan intake one side, exhaust the other
+    vent = slot(28, 2.8, 95, R_B + 2).rotate((0, 0, 0), (0, 1, 0), 90).translate((0, 0, 21))
     for side in (90, 270):
         for i in range(-5, 6):
-            s = s.cut(box((95, R_B + 2), (-1.4, 1.4), (7, 35)).rotate((0, 0, 0), (0, 0, 1), side + i * 3.6))
+            s = s.cut(vent.rotate((0, 0, 0), (0, 0, 1), side + i * 3.6))
     r = R_B - 1.2                   # shadow line, sloped on the side that hangs while printing
     s = s.cut(cq.Workplane("XZ").polyline([(r, 58), (r, 56), (R_B + 1, 56 - (R_B + 1 - r)), (R_B + 1, 58)]).close().revolve(360, (0, 0, 0), (0, 1, 0)))
     for a in TABS:
-        q = xcyl(M3, 95, 115, (0, 9)).union(xcyl(6.2, R_B - 1.8, 115, (0, 9)))
+        q = csk((0, 0), R_B - 0.4, 95).rotate((0, 0, 0), (0, 1, 0), 90).translate((0, 0, 9))
         s = s.cut(q.rotate((0, 0, 0), (0, 0, 1), a))
     return s
 
@@ -189,7 +190,10 @@ def rear_panel():
     x = PANEL_X - 5
     s = box((x - 3, x), (-PANEL_W / 2 + 0.3, PANEL_W / 2 - 0.3), (0.3, PANEL_H + 5.9))
     for y in PANEL_SCREWS:
-        s = s.cut(xcyl(M3, x - 4, x + 1, (y, PANEL_Z)))
+        s = s.cut(csk((0, 0), 0, -5).rotate((0, 0, 0), (0, 1, 0), -90).translate((x - 3, y, PANEL_Z)))
+    for y, word in ((-32, "12 V DC"), (0, "POWER"), (32, "USB")):
+        t = cq.Workplane(cq.Plane((x - 3, y, 32.7), (0, -1, 0), (-1, 0, 0))).text(word, 3.8, -0.5, font="DejaVu Sans", kind="bold")
+        s = s.cut(t)
     s = s.cut(xcyl(16.2, x - 4, x + 1, (-32, 17)))
     s = s.cut(_switch_hole(x))
     return s.cut(box((x - 4, x + 1), (25.5, 38.5), (13, 21)).edges("|X").fillet(3))
@@ -237,9 +241,26 @@ def t_outline(z0, z1, o=0.0):
             .threePointArc((0, r), (-r, 0)).close().extrude(z1 - z0))
 
 
+T_BEVEL = 12.0
+
+
+def _bevel(c, grow=0.0):
+    """Wedge along the two upright front corners of the turret, below the round shoulder boss."""
+    b, s = T_Z[1], None
+    for m in (1, -1):
+        p = [(T_R - c, b), (T_R, b - c), (T_R + grow, b - c), (T_R + grow, b + grow), (T_R - c, b + grow)] if grow else [(T_R - c, b), (T_R, b - c), (T_R, b)]
+        w = cq.Workplane("XZ").polyline([(m * x, z) for x, z in p]).close().extrude(-T_BOT + grow)
+        s = w if s is None else s.union(w)
+    return s
+
+
 def turret():
     a, b = T_Z
-    s = t_outline(a, b).cut(t_outline(a, b - 4, W)).cut(cyl(125.5, a, b))
+    s = t_outline(a, b).cut(t_outline(a, b - 4, W))
+    s = s.union(_bevel(T_BEVEL + 6))        # thicker inside, where the bevel takes the corner away
+    for x in (-T_R, 28):                    # the lower screws pull hardest here
+        s = s.union(box((x, x + T_R - 28), (T_BOT, -20), (b - 9, b)))
+    s = s.cut(cyl(125.5, a, b))
     s = s.cut(box((-15.6, 15.6), (-71, -50), (b - 5, b)))        # cable trough
     for r, g in T_CAP:
         p = polar(r, g)
@@ -255,7 +276,7 @@ def turret():
         s = s.union(cyl(9, a, b, (x, -62)).intersect(t_outline(a, b)))
     for p in T_BACK_IN:
         s = s.cut(cyl(TAP3, a, a + 14, p))
-    return s
+    return s.cut(_bevel(T_BEVEL, 1).cut(cyl(2 * T_R, a, b)))
 
 
 T_BACK_IN = [polar(67.2, a) for a in (0, 45, 90, 135, 180)] + [(67.2, -62), (-67.2, -62), (35, T_BOT + 4), (-35, T_BOT + 4)]
@@ -263,15 +284,22 @@ T_BACK_IN = [polar(67.2, a) for a in (0, 45, 90, 135, 180)] + [(67.2, -62), (-67
 
 def turret_back():
     a, b = -86.0, T_Z[0]
-    out = chamfer(t_outline(a, b), "<Z", 10)
-    s = out.cut(chamfer(t_outline(a + 3, b, 3), "<Z", 9))
+
+    def dome(z, o, c):              # bevelled all round except along the turntable
+        r = T_R - o
+        s = (cq.Workplane("XY", origin=(0, 0, z)).moveTo(-r, T_BOT - 40).lineTo(r, T_BOT - 40).lineTo(r, 0)
+             .threePointArc((0, r), (-r, 0)).close().extrude(b - z))
+        return chamfer(s, "<Z", c).intersect(box((-99, 99), (T_BOT + o, 99), (a, b)))
+    out = dome(a, 0, T_BACK_BEVEL)
+    s = out.cut(dome(a + 3, 3, T_BACK_BEVEL - 1.8))
     for p in T_BACK_IN:
         s = s.union(cyl(11, a, b, p).intersect(out)).cut(cyl(M3, a, b, p)).cut(cyl(6.4, a, b - 4, p))
     for i in range(6):
-        s = s.cut(box((-26, 26), (14 - 7 * i, 17 - 7 * i), (a - 1, a + 4)))
+        s = s.cut(slot(52, 3, a - 1, a + 4).translate((0, 15.5 - 7 * i, 0)))
     return s
 
 
+T_BACK_BEVEL = 17.0
 SENSOR_LEAD = {"shoulder": (44.4, 47.6), "elbow": (38.4, 41.6)}
 SENSOR_GROOVE = {"shoulder": (-74, 29), "elbow": (232, 342)}
 SH_STOP = dict(joint="shoulder", a0=90, sgn=-1, half_moving=32, mu=180)
@@ -281,7 +309,7 @@ EL_STOP = dict(joint="elbow", a0=0, sgn=1, half_moving=20, mu=90)
 def shoulder_cap():
     """Local z from the gearbox motor face, as for every cap."""
     fc = face(LARGE)
-    s = act.cap(LARGE, T_R, chamfer(cyl(2 * T_R, fc - 5, fc), ">Z", 2), [polar(r, a) for r, a in T_CAP])
+    s = act.cap(LARGE, T_R, chamfer(cyl(2 * T_R, fc - 5, fc), ">Z", 2), [polar(r, a) for r, a in T_CAP], flush=True)
     # trough takes the cables under the arm's rim and down into the turret
     s = s.union(box((-15, 15), (-66, -40), (fc - 11, fc - 1)))
     s = s.cut(box((-12.5, 12.5), (-68, -44), (fc - 9, fc + 1)))
@@ -382,7 +410,8 @@ def upper_cover():
     s = full.cut(chamfer(capsule(U_R0 - 3, U_R1 - 3, L1, a, b - 3), ">Z", 5.5))
     for p in U_COVER:
         s = s.union(cyl(11, a, b, p).intersect(full)).cut(cyl(M3, a, b, p)).cut(cyl(6.4, a + 4, b, p))
-    return s
+    # a fine line that follows the edge
+    return s.cut(capsule(U_R0 - 17, U_R1 - 17, L1, b - 0.8, b).cut(capsule(U_R0 - 18.4, U_R1 - 18.4, L1, b - 0.8, b)))
 
 
 # ================= forearm =================
@@ -391,6 +420,7 @@ AZ = (-80.5, -42.0, CAPZ - act.FLANGE_T)      # floor, split, roof
 X_END = 150.0
 A_W, A_WL = 3.0, 2.5 # forearm side walls, upper and lower half; thin because every gram out here costs payload
 TILT_FACE = -37.0
+A_BEVEL, A_BEVEL_LOW = 8.0, 3.5     # roof and floor edges
 A_JOIN = capsule_points(A_R0, A_R1, L2, 5.2, [("a", 180), ("a", 110), ("a", 250), ("t", 60), ("u", 60), ("t", 135), ("u", 135)])
 A_CAP = [(45.7, a) for a in (40, 80, 120, 180, 240, 280, 320)]
 A_LID = [(205 + x, y) for x, y in (polar(34.2, a) for a in (60, 0, 300, 100, 260))] +         capsule_points(A_R0, A_R1, L2, 3.8, [("t", 156), ("u", 156)])
@@ -415,9 +445,11 @@ def _columns(pts, z0, z1, keep_out):
 def fore_upper():
     a, b = AZ[1], AZ[2]
     s = _fore(0, a, b).intersect(box((-60, X_END), (-60, 60), (a, b)))
-    s = s.edges("|Z and >X").chamfer(8)
+    s = chamfer(s.edges("|Z and >X").chamfer(11), ">Z", A_BEVEL)
+    s = s.union(cyl(2 * A_R0, b - A_BEVEL - 1, b))                 # the elbow stays a full round boss
+    out = s
     inner = _fore(A_W, a, b - 3).intersect(box((-60, X_END - A_W), (-60, 60), (a, b)))
-    s = s.cut(inner.edges("|Z and >X").chamfer(7))
+    s = s.cut(chamfer(inner.edges("|Z and >X").chamfer(10), ">Z", A_BEVEL - 1.8))
     s = s.cut(cyl(2 * (A_R0 - W), b - 4, b)).cut(sector(38, 51.5, -22, 22, b - 4, b))
     # columns run up to the roof because the part is printed roof down
     s = s.union(_columns([polar(r, g) for r, g in A_CAP], b - 24, b, [(41, 0)]))
@@ -431,7 +463,7 @@ def fore_upper():
         s = s.cut(cyl(TAP3, b - 18, b, polar(r, g)))
     for p in A_JOIN:
         s = s.cut(cyl(TAP3, a, a + 14, p))
-    return s
+    return s.intersect(out)
 
 
 def elbow_cap():
@@ -449,13 +481,15 @@ def elbow_body():
 
 def fore_lower():
     a, b = AZ[0], AZ[1]
-    s = chamfer(_fore(0, a, b), "<Z", 2).cut(_fore(A_WL, a + 3, b))
+    out = chamfer(_fore(0, a, b), "<Z", A_BEVEL_LOW).union(chamfer(cyl(2 * A_R1 - 0.04, a, a + 8, (L2, 0)), "<Z", 1))
+    s = out.cut(chamfer(_fore(A_WL, a + 3, b), "<Z", 2))
     s = s.union(_columns(A_JOIN, a + 2, b, [(41, 0)])).union(_columns(A_LID, a + 2, b, [(31.7, L2)]))
     s = s.union(cyl(2 * A_R1 - 4, a, a + 20, (L2, 0)))
     s = s.cut(cyl(63.4, a, b, (L2, 0))).cut(cyl(68.4, a, a + 11.2, (L2, 0)))
     s = s.cut(act.cone(34.3, 31.7, a + 11.1, 2.6).translate((L2, 0, 0)))
     for i in range(5):
-        s = s.cut(box((-16 + 7 * i, -13 + 7 * i), (-16, 16), (a - 1, a + 4)))
+        s = s.cut(slot(32, 3, a - 1, a + 4).rotate((0, 0, 0), (0, 0, 1), 90).translate((-14.5 + 7 * i, 0, 0)))
+    s = s.intersect(out)
     for p in A_JOIN:
         s = s.cut(cyl(M3, a, b, p)).cut(cyl(7.4, a, b - 6, p))
     for p in A_LID:
@@ -463,7 +497,7 @@ def fore_lower():
     s = s.cut(box((L2 - 46, L2 - 30), (-6, 6), (a + 4, a + 13)))     # tilt motor lead
     s = s.cut(box((L2 - 36, L2 - 30), (-6, 6), (a - 1, a + 5)))
     for g in CUP_SCREWS:
-        q = xcyl(M3, 30, 40, (0, a + 7)).union(xcyl(6.2, A_R1 - 1.6, 45, (0, a + 7)))
+        q = csk((0, 0), A_R1 - 0.4, 30).rotate((0, 0, 0), (0, 1, 0), 90).translate((0, 0, a + 7))
         s = s.cut(q.rotate((0, 0, 0), (0, 0, 1), g).translate((L2, 0, 0)))
     return s
 
@@ -479,7 +513,7 @@ def tilt_cup():
     s = s.union(cyl(2 * A_R1 - 2, a - 13, a).cut(cyl(63.4, a - 9.7, a)).cut(cone))
     s = s.union(cyl(68, a - 9, a + 12.6).edges(">Z").chamfer(1.8).cut(cyl(63.4, a - 9, a + 12.6)))
     for i in range(5):
-        s = s.cut(box((-16 + 7 * i, -13 + 7 * i), (-16, 16), (z - 1, z + 4)))
+        s = s.cut(slot(32, 3, z - 1, z + 4).rotate((0, 0, 0), (0, 0, 1), 90).translate((-14.5 + 7 * i, 0, 0)))
     s = s.cut(box((-35.5, -28), (-7, 7), (z + 8, a + 13)))           # tilt motor lead
     for g in CUP_SCREWS:
         s = s.cut(xcyl(TAP3, 28, 36, (0, a + 7)).rotate((0, 0, 0), (0, 0, 1), g))
@@ -490,6 +524,7 @@ T_HALF = 25.0
 TI_STOP = dict(joint="wrist", a0=0, sgn=-1, half_moving=T_HALF, mu=180)
 TI_LUG = (18.4, 21.4)
 TI_MAG_R = 33.5
+TI_PLATE, TI_SENSOR = 3.0, 8.6       # trim thickness; height of the sensor face
 TI_SKIRT = 27.0                     # inside of the dust skirt
 
 
@@ -502,6 +537,7 @@ def tilt_cap():
     for q in COLLAR_SCREWS:
         s = s.cut(cyl(TAP3, fc - 5.1, fc + 1, q))
     h = stops("wrist", 0, -1, 5, 0)[2]                     # sensor lead runs under the collar
+    s = s.cut(sector(29.6, 36, h - 4, h + 8, fc - 2, fc + 1))
     return s.cut(sector(29.6, 32.6, h - 16, 172, fc - 2, fc + 1))
 
 
@@ -509,20 +545,22 @@ COLLAR_SCREWS = [polar(33.5, a) for a in (30, 330, 150, 210)]
 
 
 def tilt_collar():
-    """Dust skirt, end stop, sensor post and cable hood for the wrist. Local z from the cap face."""
+    """Trim over the whole forearm tip, with dust skirt, end stop, sensor post and cable hood. Local z from the cap face.
+    It covers the cap screws, and the sensor sits inside the post under a 0.6 mm skin."""
     s = cyl(74, 0, 2).cut(cyl(2 * TI_LUG[0], 0, 2)).intersect(cyl(74, 0, 2).union(box((-60, 0), (-30, 30), (0, 2))))
     s = s.union(cyl(57, 0, 10.2).cut(cyl(2 * TI_SKIRT, 0, 10.2)))
     a, b, _ = stops(**TI_STOP)
     s = s.union(sector(TI_LUG[0], TI_SKIRT + 0.5, a, b, 0, 10))         # tied into the skirt: on its own it snaps when the motor jams
-    s = s.union(box((-47, -24), (-10, 10), (0, 9.4)).cut(cyl(2 * TI_SKIRT, 0, 10)))
-    s = s.cut(box((-45, -20), (-8, 8), (-1, 7.6)).cut(cyl(43.4, -1, 11)))
+    s = s.union(chamfer(box((-47, -24), (-10, 10), (0, 9.4)), ">Z", 1.5).cut(cyl(2 * TI_SKIRT, 0, 10)))
+    rim = _fore(0.4, 0, TI_PLATE).intersect(box((X_END + 0.8, 260), (-60, 60), (0, 99))).translate((-L2, 0, 0))
+    s = s.union(chamfer(rim, ">Z", 1.2).cut(cyl(2 * TI_SKIRT + 1, -1, 9)))
+    s = s.cut(box((-45, -20), (-8, 8), (-1, 7.6)).cut(cyl(43.4, -1, 11)))       # the way in for the cables
     h = stops("wrist", 0, -1, 5, 0)[2]
-    post = cyl(8, 0, 8.6, (TI_MAG_R, 0)).union(box((26.5, 36.5), (-4, 4), (0, 8.6)))
-    post = post.cut(box((TI_MAG_R - 2.3, TI_MAG_R + 2.3), (-1.7, 9), (7, 9)))
+    post = box((26.5, 37.2), (-3.4, 5), (0, TI_SENSOR + 0.6)).edges("|Z and >X").fillet(1.5)
     s = s.union(post.rotate((0, 0, 0), (0, 0, 1), h))
-    s = s.cut(cyl(3.6, -1, 5, polar(31.4, h - 13)))
+    s = s.cut(box((TI_MAG_R - 2.3, TI_MAG_R + 2.3), (-1.7, 3.6), (-1, TI_SENSOR)).rotate((0, 0, 0), (0, 0, 1), h))
     for q in COLLAR_SCREWS:
-        s = s.cut(cyl(M3, -1, 12, q)).cut(cyl(6.2, 2, 12, q))
+        s = s.cut(csk(q, TI_PLATE, -1))
     s = s.cut(sector(TI_LUG[1] + 0.2, TI_SKIRT, 165, 306, 1, 3))      # the wires fold here; the stop is on the other side
     return s.cut(cyl(2 * TI_SKIRT, 2, 12).cut(cyl(2 * TI_LUG[1] + 0.2, 2, 12)).cut(sector(TI_LUG[0], TI_SKIRT + 0.5, a, b, 0, 12)))
 
@@ -533,12 +571,14 @@ NOSE = [(y, z) for y in (-21.8, 21.8) for z in (-21.8, 21.8)]
 
 
 def _wbox(x0, x1, o=0.0):
-    return box((x0, x1), (-WY + o, WY - o), (WZ[0] + o, WZ[1] - o)).edges("|X").fillet(5 - min(o, 3))
+    return box((x0, x1), (-WY + o, WY - o), (WZ[0] + o, WZ[1] - o)).edges("|X").fillet(7 - min(o, 3))
 
 
 def wrist_body():
     """Bolts to the tilt gearbox and holds the roll motor."""
     full = _wbox(-29, 20).faces("<X").edges().chamfer(4)
+    full = full.intersect(cq.Workplane("XY", origin=(0, 0, -40)).polyline(
+        [(-29, -WY + 9), (-20, -WY), (21, -WY), (21, WY), (-20, WY), (-29, WY - 9)]).close().extrude(80))      # narrows towards the back
     s = full.cut(box((-21, 21), (-21.4, 21.4), (-21.4, 21.4)))
     s = s.cut(box((-25, -20), (-19, 19), (-21.4, 28)))          # behind the motor
     s = s.cut(box((-25, 21), (-15, 15), (21, 30)))              # connector and servo lead
@@ -629,8 +669,10 @@ SERVO = (6.1, 16.9, 12.3)                 # +y, -y from the shaft, width
 
 
 def grip_body():
-    s = box((42, 82.5), (-G_Y, G_Y), (-G_Z, G_Z)).edges("|X").fillet(6)
-    s = s.faces("<X").edges().chamfer(4)
+    s = box((54, 82.5), (-G_Y, G_Y), (-G_Z, G_Z)).edges("|X").fillet(6)
+    r = lambda x, y, z, f: cq.Sketch().rect(2 * y, 2 * z).vertices().fillet(f).moved(cq.Location(cq.Vector(0, 0, x)))
+    for p, q in ((r(42, 26.5, 20.5, 5), r(43.5, 28, 22, 5.2)), (r(43.5, 28, 22, 5.2), r(54, G_Y, G_Z, 6))):    # tapers down to the wrist
+        s = s.union(cq.Workplane("YZ").placeSketch(p, q).loft())
     s = s.cut(box((46, 63), (-28, 18), (-14, 14)))                      # room for servo and lead
     s = s.cut(box((66, 83), (-29.5, 29.5), (-18.6, 18.6)))              # racks run here
     deck_ = box((58, 63), (-28, 18), (-14, 14))
@@ -669,6 +711,13 @@ def _rack_profile():
 JAW_Y = (-27.0, 9.0)        # slider extent when closed
 
 
+def _round(s, corners):
+    """Fillet upright edges, each given by where it stands: {(x, y): radius}."""
+    for (x, y), r in corners.items():
+        s = s.edges("|Z").edges(cq.selectors.BoxSelector((x - .1, y - .1, -99), (x + .1, y + .1, 99))).fillet(r)
+    return s
+
+
 def jaw():
     """Closed position, upper (+z) rack; the other jaw is the same part turned over."""
     y0, y1 = JAW_Y
@@ -680,13 +729,15 @@ def jaw():
     # wide neck, braced along the first part of the finger; it passes beside the other finger
     brace = [(80, -y1), (95, -y1), (107, 0.15), (107, 6), (100, y1 + 3), (87, y1 + 3), (87, y1), (80, y1)]
     s = s.union(cq.Workplane("XY", origin=(0, 0, 11.7)).polyline(brace).close().extrude(top - 11.7))
-    outer = [(87.2, -y1), (95, -y1), (107, 0.15), (107, 6), (100, y1 + 3), (87.2, y1 + 3)]      # thicker once clear of the lid
-    s = s.union(cq.Workplane("XY", origin=(0, 0, 11.6)).polyline(outer).close().extrude(21.5 - 11.6).faces(">Z").edges().chamfer(2))
+    outer = [(87.2, -y1), (95, -y1), (107, 0.15), (107, y1 + 3), (87.2, y1 + 3)]      # thicker once clear of the lid
+    s = s.union(_round(cq.Workplane("XY", origin=(0, 0, 11.6)).polyline(outer).close().extrude(21.5 - 11.6),
+                       {(95, -y1): 5, (107, 0.15): 3, (107, y1 + 3): 9}).faces(">Z").edges().chamfer(2))
     s = s.union(cq.Workplane("XY", origin=(0, 0, 10)).polyline([(87, 0.15), (107, 0.15), (107, 6), (100, y1 + 3), (87, y1 + 3)]).close().extrude(top - 10))
     s = s.union(box((87, 96), (0.15, y1), (-11, top)).edges("|Y and >X").chamfer(3))
     fin = (cq.Workplane("XY", origin=(0, 0, -11)).polyline(
         [(87, 0.15), ((TOOL - GX0), 0.15), ((TOOL - GX0), 4), (112, y1 + 3), (87, y1 + 3)]).close().extrude(22))
-    s = s.union(fin)
+    fin = _round(fin, {(TOOL - GX0, 4): 3, (112, y1 + 3): 20})
+    s = s.union(fin.faces("<Z or >Z").edges().filter(lambda e: e.Center().y > 2.2 and e.Center().x > 87.1).chamfer(1.5))
     for i in range(6):       # grip ridges
         s = s.cut(box((108 + 5 * i, 109.5 + 5 * i), (-1, 0.9), (-12, 12)))
     # shallow V keeps round objects centred
@@ -715,7 +766,7 @@ def grip_lid():
     s = s.cut(box((82, 87), (-29.6, 9.4), (11.3, 18.6))).cut(box((82, 87), (-9.4, 29.6), (-18.6, -11.3)))
     s = s.cut(xcyl(8, 82, 87))
     for p in GRIP_SCREWS:
-        s = s.cut(xcyl(M3, 82, 87, p)).cut(xcyl(6.0, 84.2, 87, p))
+        s = s.cut(xcyl(M3, 82, 87, p)).cut(csk((0, 0), 86, 81).rotate((0, 0, 0), (0, 0, 1), 0).rotate((0, 0, 0), (0, 1, 0), 90).translate((0, *p)))
     keep = box((82, 87), (-40, -0.1), (-40, 40)).union(box((84.4, 87), (-0.2, 6), (0.15, 11)))
     return s.intersect(keep.cut(box((84.2, 87), (-6.2, 0), (-11.3, 0.15))))
 
@@ -728,9 +779,16 @@ def grip_lids():
 # ================= extras =================
 
 
-def plug(d=6.35, l=5):
-    """Pushes in to hide a cover screw."""
-    return cyl(d, 0, l).edges("<Z").chamfer(0.4)
+def plug(d=6.35, l=5, bevel=None):
+    """Pushes in to hide a cover screw. With `bevel` its top follows a 45 degree edge that starts at that x."""
+    s = cyl(d, 0, l).edges("<Z").chamfer(0.4)
+    if bevel is None:
+        return s
+    return s.cut(cq.Workplane("XZ", origin=(0, 20, 0)).polyline([(bevel, l), (bevel + 30, l - 30), (bevel + 30, l + 1), (bevel, l + 1)]).close().extrude(40))
+
+
+PLUG_BACK = dict(d=6.35, l=12, bevel=-6)                            # on the bevel of the turret back
+PLUG_FORE = dict(d=7.35, l=5, bevel=5.2 - A_BEVEL_LOW)              # on the forearm's lower edge
 
 
 def fit_coupon():

@@ -248,7 +248,7 @@ def seat(size):
     return face(size) - (2.8 if size is LARGE else 3.2)
 
 
-def cap(size, r_flange, outline=None, screws=()):
+def cap(size, r_flange, outline=None, screws=(), flush=False):
     """Closes the gearbox and holds both output bearings. The rim screws to the outer shell."""
     zs, b1, b2, fc, _ = size.z()
     f0 = fc - FLANGE_T
@@ -259,7 +259,10 @@ def cap(size, r_flange, outline=None, screws=()):
     for q in body_screws(size):
         s = s.cut(cyl(M3, b1 - 1, fc, q)).cut(cyl(6.2, seat(size), fc, q))
     for q in screws:
-        s = s.cut(cyl(M3, f0, fc, q)).cut(cyl(5.8, fc - (3.2 if size is SMALL else 2.8), fc, q))
+        if flush:                   # these stay in sight, so they are countersunk
+            s = s.cut(csk(q, fc, f0 - 1))
+        else:
+            s = s.cut(cyl(M3, f0, fc, q)).cut(cyl(5.8, fc - (3.2 if size is SMALL else 2.8), fc, q))
     return s
 
 

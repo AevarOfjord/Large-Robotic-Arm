@@ -12,7 +12,7 @@ WHITE, DARK, ORANGE, STEEL, GOLD = "#e9ebee", "#30343b", "#f0702a", "#aeb4bc", "
 COL = {"floor": DARK, "base_shell": WHITE, "rear_panel": DARK, "deck": DARK, "turntable": WHITE, "turret": WHITE,
        "turret_back": DARK, "shoulder_cap": DARK, "upper_link": WHITE, "upper_cover": ORANGE,
        "fore_upper": WHITE, "fore_lower": WHITE, "elbow_cap": DARK, "tilt_cup": DARK, "tilt_cap": DARK, "tilt_collar": DARK,
-       "wrist_body": WHITE, "motor_flange": DARK, "nose": WHITE, "roll_hub": DARK, "grip_body": DARK, "grip_lid_a": WHITE, "grip_lid_b": WHITE,
+       "wrist_body": WHITE, "motor_flange": DARK, "nose": WHITE, "roll_hub": DARK, "grip_body": DARK, "grip_lid_a": DARK, "grip_lid_b": DARK,
        "jaw_a": ORANGE, "jaw_b": ORANGE}
 
 
@@ -65,6 +65,24 @@ def load():
     return P
 
 
+def small(pose):
+    """The bought parts and plugs that stay in sight."""
+    import hardware as hw
+    from meshes import to_trimesh
+    F, out = frames(**pose), []
+    for i in hw.items():
+        n = i.name
+        if i.kind == "countersunk" or n in ("power_switch", "stop_button", "power_socket", "servo"):
+            c = "#c03030" if n == "stop_button" else STEEL if n == "power_socket" else "#1c1e22"
+        elif i.kind == "plug":
+            c = ORANGE if n.startswith("cover") else DARK if n.startswith("back") else WHITE
+        else:
+            continue
+        t = to_trimesh(i.solid(), 0.05, 0.2)
+        out.append((trimesh.transform_points(t.vertices, F[i.group]), t.faces, c, 1))
+    return out
+
+
 def posed(P, pose, skip=(), clear=(), shift=None):
     F, out = frames(**pose), []
     for n, (g, t) in P.items():
@@ -83,11 +101,12 @@ if __name__ == "__main__":
     reach = dict(base=25, shoulder=25, elbow=75, wrist=35, roll=0)
     which = sys.argv[1:] or ["arm", "back", "parked", "inside", "gearbox", "test", "supply"]
     if "arm" in which:
-        scene(posed(P, reach), D / "arm.png", (520, 330, 900), (110, -20, 0), 330)
+        scene(posed(P, reach) + small(reach), D / "arm.png", (520, 330, 900), (110, -20, 0), 330)
     if "back" in which:
-        scene(posed(P, reach), D / "arm-back.png", (-800, 330, -620), (110, -20, 0), 330)
+        scene(posed(P, reach) + small(reach), D / "arm-back.png", (-800, 330, -620), (110, -20, 0), 330)
     if "parked" in which:
-        scene(posed(P, dict(shoulder=-110, elbow=135, wrist=-100)), D / "arm-parked.png", (300, 220, 900), (-70, -40, 0), 300)
+        park = dict(shoulder=-110, elbow=135, wrist=-100)
+        scene(posed(P, park) + small(park), D / "arm-parked.png", (300, 220, 900), (-70, -40, 0), 300)
     if "inside" in which:
         c = {"base_shell", "deck", "turntable", "turret", "turret_back", "upper_cover", "fore_upper", "fore_lower", "tilt_cup",
              "wrist_body", "nose", "motor_flange", "grip_body", "grip_lid_a", "grip_lid_b", "shoulder_gearbox", "elbow_gearbox",
@@ -112,6 +131,7 @@ if __name__ == "__main__":
         scene([(t.vertices, t.faces, GOLD, 1)], D / "gear-test.png", (0, 900, 500), (0, 5, 0), 92, (1500, 1400))
     if "supply" in which:
         import power
+        from shapes import cyl as cyl_
         from meshes import to_trimesh
 
         def it(s, c, d=(0, 0, 0)):          # the box is drawn with z up, the arm with y up
@@ -121,6 +141,9 @@ if __name__ == "__main__":
         S, E, C, B = power.sleeve(), power.end(), power.lid(), power.bought()
         tint = dict(supply=STEEL, inlet="#111111", inlet_tabs=GOLD, dc_socket=STEEL, fuse="#c03030")
         near = [it(B[k], tint[k]) for k in ("inlet", "dc_socket")]
-        scene([it(S, WHITE), it(E, DARK), it(C, ORANGE), *near], D / "supply.png", (600, 450, 600), (140, 28, 0), 172)
-        scene([it(S, WHITE), it(E, DARK), it(C, ORANGE, (0, 0, 110)), *[it(s, tint[k]) for k, s in B.items()]],
+        head = lambda m: it(m, "#1c1e22")
+        near += [head(cyl_(5.8, power.Z1 + 2 * power.W - 1.2, power.Z1 + 2 * power.W - 0.1, q)) for q in power.LID_SCREWS]
+        near += [head(cyl_(5.8, power.YO - 1.2, power.YO - 0.1).rotate((0, 0, 0), (1, 0, 0), a).translate((x, 0, z))) for x, z in power.SIDE_SCREWS for a in (90, -90)]
+        scene([it(S, WHITE), it(E, DARK), it(C, DARK), *near], D / "supply.png", (600, 450, 600), (140, 28, 0), 172)
+        scene([it(S, WHITE), it(E, DARK), it(C, DARK, (0, 0, 110)), *[it(s, tint[k]) for k, s in B.items()]],
               D / "supply-inside.png", (600, 700, 450), (150, 60, 0), 165)

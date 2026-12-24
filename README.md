@@ -15,7 +15,7 @@ An enclosed 3D-printed robotic arm for a Bambu Lab A1, driven by five 17HS4401 N
 | Wrist roll | direct drive | ±150° |
 | Gripper | MG90S servo | 0 to 40 mm |
 
-Every cable runs inside the body. The controller board fits in the base.
+Every cable runs inside the body. The controller board fits in the base. Every screw that stays in sight is black, countersunk and flush; the rest sit under plugs that follow the surface.
 
 | | [Back](docs/arm-back.png) | [Inside](docs/arm-inside.png) | [Parked](docs/arm-parked.png) | [Shoulder gearbox](docs/gearbox.png) |
 |---|---|---|---|---|
@@ -34,7 +34,7 @@ The arm weighs about 6.6 kg, of which about 4.3 kg is printed.
 
 ## Load tests
 
-Nineteen printed parts were tested in simulation under 30 loads: the full working load held for 100 hours, and a jammed joint with the motor pulling as hard as it can. The goal was 3 times the load for work and 2 times for a jam. Every part reaches its goal. The closest are the turret and the shoulder's inner sun gear, at 3.02 and 3.06. The upper arm sags about 1.2 mm.
+Nineteen printed parts were tested in simulation under 30 loads: the full working load held for 100 hours, and a jammed joint with the motor pulling as hard as it can. The goal was 3 times the load for work and 2 times for a jam. Every part reaches its goal. The closest are the shoulder's inner sun gear at 3.06 and the elbow's output at 3.15. The upper arm sags about 1.2 mm.
 
 These are estimates for one part at a time, for a typical PETG print. They can be off by a factor of two. They do not cover screws, melted-in inserts, press fits, bearings, wear, heat, knocks or a poor print. Do the [shoulder test](docs/build-guide.md#2-build-and-test-the-shoulder-first) before you print the rest, and have someone qualified look the arm over before you rely on it.
 
@@ -50,7 +50,7 @@ The planet gears come in four fits. The normal files should leave about 0.2° of
 
 ## Build it
 
-- [Build guide](docs/build-guide.md): what to buy, how to print, assembly, first test
+- [Build guide](docs/build-guide.md): what to buy, how to print, [colours and finish](docs/build-guide.md#colours-and-finish), assembly, first test
 - [Print list](docs/print-list.csv): every file with quantity, layer height, walls, infill and weight
 - [`electronics/`](electronics/), [`firmware/`](firmware/) and [`software/`](software/): wiring, controller setup and the control app
 

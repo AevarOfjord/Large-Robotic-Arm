@@ -170,6 +170,32 @@ def fold_solid(j, k):
     return s.rotate((0, 0, 0), (0, 0, 1), -(f.phi(q) - f.phi(0))) if k == 2 else s
 
 
+def trim_jobs():
+    """name: (link, kind). The screws that stay in sight and the plugs that hide the others, one part for each link."""
+    import hardware as hw
+    return {f"{g}_{w}": (g, k) for w, k in (("screws", "countersunk"), ("plugs", "plug"))
+            for g in ("base", "turret", "upper", "fore", "wrist", "grip") if any(i.group == g and i.kind == k for i in hw.items())} | {"psu_screws": ("psu", "countersunk")}
+
+
+def trim_solid(g, k):
+    import cadquery as cq
+    import hardware as hw
+    v = []
+    if g == "psu":
+        import power
+        one = hw.shape(hw.Item("s", "", "", np.eye(4), "countersunk", "M3", 8)).intersect(act.cyl(6.2, -1.6, 1).union(act.cyl(2.3, -8, 0)))
+        at = [move(x, y, power.Z1 + 2 * power.W) for x, y in power.LID_SCREWS]
+        at += [move(x, 0, z) @ rot([1, 0, 0], a) @ move(0, 0, power.YO) for x, z in power.SIDE_SCREWS for a in (90, -90)]
+        v = [x.moved(loc(m)) for m in at for x in one.solids().vals()]
+    for i in hw.items():
+        if i.group == g and i.kind == k:
+            s = hw.shape(i)
+            if k == "countersunk":          # drawn at the thread's core, so that it does not cut into the hole's wall
+                s = s.intersect(act.cyl(6.2, -1.6, 1).union(act.cyl(2.3, -i.length, 0)))
+            v += [x.moved(loc(SHIFT.get(g, np.eye(4)) @ C @ i.m)) for x in s.solids().vals()]
+    return cq.Workplane(obj=cq.Compound.makeCompound(v))
+
+
 def write_step(job):
     import cadquery as cq
     kind, n, out = job
@@ -184,17 +210,19 @@ def write_step(job):
         import hardware as hw
         i = {i.name: i for i in hw.items()}[n]
         s = apply(i.solid(), SHIFT.get(i.group, np.eye(4)) @ C)
+    elif kind == "trim":
+        s = trim_solid(*trim_jobs()[n])
     elif kind == "small":
         import hardware as hw
-        s = hw.shape(next(i for i in hw.items() if i.kind == n))
+        s = hw.shape(next(i for i in hw.items() if i.kind == n.split("_")[0] and bool(i.data.get("bent")) == n.endswith("_bent")))
     elif kind == "shared":
         s = shared()[n]()
     else:
         g, f, _, _ = singles()[n]
         s = apply(f(), SHIFT.get(g, np.eye(4)) @ C)
-    if s.solids().size() != 1 and kind not in ("small", "fold"):
+    if s.solids().size() != 1 and kind not in ("small", "fold", "trim"):
         raise SystemExit(f"{n} is {s.solids().size()} solids")
-    s = cq.Workplane(obj=s.solids().val() if kind not in ("small", "fold") else s.val())
+    s = cq.Workplane(obj=s.solids().val() if kind not in ("small", "fold", "trim") else s.val())
     cq.exporters.export(s, str(Path(out) / f"{n}.step"))
     b = s.val().BoundingBox()
     return n, ([b.xmin, b.ymin, b.zmin], [b.xmax, b.ymax, b.zmax])
@@ -255,9 +283,19 @@ def extras(proj, boxes, use, fix, turn, follow, U, J):
     for n, (t, g, c) in ELECTRONICS.items():
         put(n, plain_file(n, t, g, c)); use(n, n); fix(ROOTS[I[n].group], n)
     put("sensor", plain_file("sensor", "Hall sensor DRV5023", 0.2, "#565b64")); put("magnet", plain_file("magnet", "Magnet 6x3 mm", 0.6, "#aeb4bc"))
+    put("sensor_bent", plain_file("sensor_bent", "Hall sensor DRV5023, legs bent", 0.2, "#565b64"))
     for n, i in I.items():
         if i.kind in ("sensor", "magnet"):
-            use(n, i.kind); fix(ROOTS[i.group], n, SHIFT.get(i.group, np.eye(4)) @ C @ i.m)
+            use(n, i.kind + ("_bent" if i.data.get("bent") else "")); fix(ROOTS[i.group], n, SHIFT.get(i.group, np.eye(4)) @ C @ i.m)
+    J.append("  // The countersunk screws that stay in sight, and the plugs that hide the others.")
+    where = {"base": "base", "turret": "shoulder housing", "upper": "upper arm", "fore": "forearm", "wrist": "wrist", "grip": "gripper", "psu": "supply box"}
+    for n, (g, k) in trim_jobs().items():
+        c = 8 if g == "psu" else sum(i.group == g and i.kind == k for i in I.values())
+        if k == "plug":
+            put(n, plain_file(n, f"Printed plugs, {where[g]}", 0.3 * c, colour("turret")).replace('"ABS"', '"PETG"').replace("only the outside size. The weight is typical, not measured.", "drawn together, printed one by one. The weight is estimated."))
+        else:
+            put(n, plain_file(n, f"Countersunk M3 screws, {where[g]}", 0.6 * c, "#34373d").replace('"ABS"', '"Steel"').replace("only the outside size.", "drawn without threads."))
+        use(n, n); fix("base_shell" if g == "psu" else ROOTS[g], n, psu_place() if g == "psu" else None)
     J.append("  // The supply in its box. It stands behind the arm, further away than the arm can reach.")
     m = psu_place()
     for n in PSU:
@@ -363,7 +401,7 @@ def main(work):
     jobs = [("single", n, str(step)) for n in S] + [("shared", n, str(step)) for n in shared()]
     FJ = fold_jobs()
     jobs += [("fold", n, str(step)) for n in FJ] + [("psu", n, str(step)) for n in (*PSU, *SUPPLY)] + [("item", n, str(step)) for n in ELECTRONICS]
-    jobs += [("small", n, str(step)) for n in ("sensor", "magnet")]
+    jobs += [("small", n, str(step)) for n in ("sensor", "sensor_bent", "magnet")] + [("trim", n, str(step)) for n in trim_jobs()]
     with mp.get_context("spawn").Pool(4, maxtasksperchild=8) as p:
         boxes = dict(p.imap_unordered(write_step, jobs))
     for n, (g, f, key, r) in S.items():

@@ -16,7 +16,10 @@ def job(n):
             to_trimesh(s).export(OUT / f"{g}__{k}.ply")
         return n, 0
     g, f = asm.place_names()[n]
-    s = f()
+    try:
+        s = f()
+    except Exception as e:
+        raise RuntimeError(n) from e
     t = to_trimesh(s)
     t.export(OUT / f"{g}__{n}.ply")
     return n, s.solids().size()
