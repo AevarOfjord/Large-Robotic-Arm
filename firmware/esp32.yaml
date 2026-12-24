@@ -32,7 +32,7 @@ axes:
       limit_pos_pin: NO_PIN
       limit_all_pin: NO_PIN
       hard_limits: false
-      pulloff_mm: 5.000
+      pulloff_mm: 6.000
       stepstick:
         step_pin: gpio.25
         direction_pin: gpio.26
@@ -57,7 +57,7 @@ axes:
       limit_pos_pin: NO_PIN
       limit_all_pin: NO_PIN
       hard_limits: false
-      pulloff_mm: 5.000
+      pulloff_mm: 6.000
       stepstick:
         step_pin: gpio.27
         direction_pin: gpio.14
@@ -82,7 +82,7 @@ axes:
       limit_pos_pin: gpio.32:low
       limit_all_pin: NO_PIN
       hard_limits: false
-      pulloff_mm: 5.000
+      pulloff_mm: 6.000
       stepstick:
         step_pin: gpio.16
         direction_pin: gpio.17
@@ -107,7 +107,7 @@ axes:
       limit_pos_pin: NO_PIN
       limit_all_pin: NO_PIN
       hard_limits: false
-      pulloff_mm: 5.000
+      pulloff_mm: 6.000
       stepstick:
         step_pin: gpio.18
         direction_pin: gpio.19
@@ -132,7 +132,7 @@ axes:
       limit_pos_pin: NO_PIN
       limit_all_pin: NO_PIN
       hard_limits: false
-      pulloff_mm: 5.000
+      pulloff_mm: 6.000
       stepstick:
         step_pin: gpio.21
         direction_pin: gpio.22

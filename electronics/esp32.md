@@ -18,18 +18,22 @@ Set `type = "esp32"` under `[board]` in `robot.toml` if you use it. This page is
 | Screw terminals, 5 mm | 2 | 12 V and 5 V |
 | 100 uF 35 V low-ESR capacitor | 5 | One beside each driver, across its 12 V and ground |
 | 10 k resistor | 7 | Pull-ups for five sensors, the stop button and the enable line |
-| 100 nF ceramic capacitor | 6 | One per sensor and one for the stop button |
-| A3144 hall switch, TO-92UA | 5 | Homing sensors. Buy 10, they are cheap and easy to break |
+| 100 nF ceramic capacitor, 0805 size, at most 1.0 mm thick | 5 | One soldered across the 5 V and ground legs of each sensor |
+| 100 nF ceramic capacitor | 6 | One per sensor and one for the stop button, at the board |
+| Hall switch, [TI DRV5023BIQLPGM](https://www.digikey.com/en/products/detail/texas-instruments/DRV5023BIQLPGM/5181320), TO-92 | 5 | Homing sensors, about $0.50 each. Buy 8, the legs break easily. Not the DRV5033, which also reacts to the weak reversed field beside the magnet and could switch early |
 | 6 x 3 mm neodymium magnet | 5 | One per joint |
 | MG90S servo | 1 | Gripper |
-| 470 uF 10 V capacitor | 1 | Across the servo's supply, at the gripper |
-| 12 V to 5 V converter, 3 A | 1 | Feeds the ESP32, servo and sensors, at most 60 x 30 x 20 mm |
-| 40 x 40 x 10 mm 12 V fan | 1 | Blows along the drivers. Needed, not optional |
-| 16 mm latching stop button with a normally closed contact | 1 | Front panel |
-| KCD1 rocker switch, 10 A at 12 V | 1 | Back panel |
+| 470 uF 10 V capacitor, at most 8 mm across and 12 mm long | 1 | Across the servo's supply, at the gripper |
+| 12 V to 5 V converter, 3 A, **fixed output**, sealed with wires | 1 | Feeds the ESP32, servo and sensors. About $10 to $13, for example [46 x 27 x 14 mm](https://www.newegg.com/p/1ZN-0059-00003). At most 60 x 30 x 20 mm. Avoid the ones with an adjusting screw: one wrong turn puts up to 12 V on 5 V parts |
+| 40 x 40 x 10 mm 12 V fan | 1 | Blows along the drivers. Needed, not optional. [Noctua NF-A4x10 FLX](https://www.noctua.at/en/products/nf-a4x10-flx) is the quiet choice at under 18 dB(A). It runs whenever the arm is on |
+| 16 mm latching stop button with a normally closed contact | 1 | Front panel. No more than 45 mm deep behind the panel, so check the drawing: some are over 60 mm |
+| Round 20 mm rocker switch, [ZF KCA2ANA1BBB](https://www.digikey.com/en/products/detail/zf-electronics/KCA2ANA1BBB/2027285) | 1 | Back panel, about $3. Rated 10 A DC. The common KCD1 type usually only lists AC ratings |
 | GX16-2 plug and socket | 1 pair | 12 V into the base |
-| Inline fuse holder and 5 A slow fuse | 1 | At the power supply end of the cable |
-| Wire: 18 AWG red and black, 22 AWG 4-core, 26 AWG 3-core | 2 m, 5 m, 5 m | Supply, motors, sensors and servo. Use flexible silicone wire through the joints |
+| Inline blade fuse holder and 5 A car fuse (ATO) | 1 | At the power supply end of the cable. Spares are sold everywhere |
+| 18 AWG wire, red and black | 2 m | 12 V supply |
+| 24 AWG silicone wire | 4 m | Base and shoulder motors |
+| 28 AWG silicone wire with 0.08 mm strands, at most 1.3 mm across, in several colours | 30 m | Everything that goes past the shoulder. Thicker wire does not fit the joints |
+| 30 AWG silicone wire | 5 m | Sensor leads and the servo lead |
 
 You already have the motors and the 12 V 30 A supply. You also need a soldering iron and a multimeter.
 
@@ -78,11 +82,32 @@ The rest: enable for all five drivers is 13, the gripper servo is 23 and the sto
 
 **Motors.** Find a coil by touching two wires together: the shaft gets harder to turn. If a motor hums without turning, its coils are mixed up. If it turns the wrong way, set `reverse` in `robot.toml` instead of rewiring.
 
-**Sensors.** With the marked face towards you and the legs down, an A3144 is 5 V, ground, signal from left to right (*check your part's datasheet*). Take its 5 V from the converter. At the board, give each signal a 10 k resistor to **3.3 V, never 5 V**, and a 100 nF capacitor to ground. The sensor reacts to one pole of the magnet only, so test which way round before gluing it in.
+**Sensors.** With the marked face towards you and the legs down, the legs are 5 V, ground, signal from left to right (*check the drawing in the [datasheet](https://www.ti.com/lit/gpn/DRV5023)*). Take its 5 V from the converter. At the board, give each signal a 10 k resistor to **3.3 V, never 5 V**, and a 100 nF capacitor to ground. Solder a small 100 nF capacitor across the sensor's 5 V and ground legs, because the supply wires are long. The sensor switches on when a south pole faces its marked side and ignores the north pole, so test which way round before gluing the magnet in.
 
 **Stop button.** Wire the normally closed contact between pin 39 and ground, with the same 10 k resistor and 100 nF capacitor. Pressing it, or a broken wire, stops the arm.
 
 **Gripper servo.** Red to the converter's 5 V, brown to ground, orange to pin 23. The ESP32 sends 3.3 V, which these servos normally accept. If it twitches, put a 74AHCT125 between them, powered from 5 V. Before fitting its pinion, send `$X`, `M3 S200` and `M3 S800` in the board's terminal: on the last one the shaft should turn anticlockwise seen from the shaft end. If it turns the other way, set `reverse` under `[gripper]` in `robot.toml`.
+
+## Cables through the arm
+
+| Cable | Wire | Cut to |
+|---|---|---|
+| Base motor | 4 x 24 AWG | 200 mm |
+| Shoulder motor | 4 x 24 AWG | 570 mm |
+| Elbow motor | 4 x 28 AWG | 1330 mm |
+| Wrist tilt motor | 4 x 28 AWG | 1460 mm |
+| Wrist roll motor | 4 x 28 AWG | 1520 mm |
+| 5 V and ground, shared by the servo and every sensor except the base one | 2 x 28 AWG | 1530 mm |
+| Servo signal, roll sensor signal | 1 x 28 AWG each | 1530 mm |
+| Elbow and tilt sensor signals | 1 x 28 AWG each | 1400 mm |
+| Shoulder sensor signal | 1 x 28 AWG | 600 mm |
+| Servo lead through the roll joint | 3 x 30 AWG | 250 mm |
+| Sensor leads | 3 x 30 AWG | 200 mm |
+
+The lengths come from the CAD and include 100 mm to spare. Section 11 of the build guide shows how to fold the wires in each joint.
+
+- **Shared 5 V pair.** By calculation it loses about 0.6 V when the servo stalls at an assumed 0.75 A, so the servo then gets about 4.4 V and grips a little weaker. The sensors work down to 2.5 V. Keep the 470 uF capacitor at the gripper end.
+- **Motor wires.** 28 AWG carries the 1.1 A, but the bundle gets warm. Feel it at the elbow during the temperature check.
 
 ## Power the ESP32 from the converter, not from USB
 

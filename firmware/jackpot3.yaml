@@ -52,7 +52,7 @@ axes:
       limit_pos_pin: NO_PIN
       limit_all_pin: NO_PIN
       hard_limits: false
-      pulloff_mm: 5.000
+      pulloff_mm: 6.000
       tmc_2209:
         uart_num: 1
         addr: 0
@@ -93,7 +93,7 @@ axes:
       limit_pos_pin: NO_PIN
       limit_all_pin: NO_PIN
       hard_limits: false
-      pulloff_mm: 5.000
+      pulloff_mm: 6.000
       tmc_2209:
         uart_num: 1
         addr: 1
@@ -134,7 +134,7 @@ axes:
       limit_pos_pin: gpio.32:low
       limit_all_pin: NO_PIN
       hard_limits: false
-      pulloff_mm: 5.000
+      pulloff_mm: 6.000
       tmc_2209:
         uart_num: 1
         addr: 2
@@ -175,7 +175,7 @@ axes:
       limit_pos_pin: NO_PIN
       limit_all_pin: NO_PIN
       hard_limits: false
-      pulloff_mm: 5.000
+      pulloff_mm: 6.000
       tmc_2209:
         uart_num: 1
         addr: 3
@@ -216,7 +216,7 @@ axes:
       limit_pos_pin: NO_PIN
       limit_all_pin: NO_PIN
       hard_limits: false
-      pulloff_mm: 5.000
+      pulloff_mm: 6.000
       tmc_2209:
         uart_num: 1
         addr: 3
