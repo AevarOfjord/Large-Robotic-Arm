@@ -13,7 +13,8 @@ If you can't get one, or want to build your own, use the [plain ESP32 version](e
 | [Jackpot3 controller](https://www.elecrow.com/jackpot3-cnc-controller.html) | 1 | 80 x 100 mm, 9 to 24 V. $76.99 at Elecrow, but **out of stock on 2026-12-23**, expected back in late December or early January. The page can email you when it returns. [V1 Engineering](https://www.v1e.com/products/jackpot3-cnc-controller), who design it, were sold out too |
 | Hall switch, [TI DRV5023BIQLPGM](https://www.digikey.com/en/products/detail/texas-instruments/DRV5023BIQLPGM/5181320), TO-92 | 5 | Homing sensors, about $0.50 each. Buy 8, the legs break easily. Not the DRV5033, which also reacts to the weak reversed field beside the magnet and could switch early |
 | 6 x 3 mm neodymium magnet | 5 | One per joint |
-| 100 nF ceramic capacitor | 5 | One per sensor |
+| 100 nF ceramic capacitor, 0805 size | 5 | One soldered across the 5 V and ground legs of each sensor |
+| 100 nF ceramic capacitor | 5 | One per sensor, at the board |
 | MG90S servo | 1 | Gripper |
 | 12 V to 5 V converter, 3 A, **fixed output**, sealed with wires | 1 | Feeds the servo and sensors. About $10 to $13, for example [46 x 27 x 14 mm](https://www.newegg.com/p/1ZN-0059-00003). At most 60 x 30 x 20 mm. Avoid the ones with an adjusting screw: one wrong turn puts up to 12 V on 5 V parts |
 | 470 uF 10 V capacitor | 1 | Across the servo's supply, at the gripper |
@@ -22,7 +23,10 @@ If you can't get one, or want to build your own, use the [plain ESP32 version](e
 | Round 20 mm rocker switch, [ZF KCA2ANA1BBB](https://www.digikey.com/en/products/detail/zf-electronics/KCA2ANA1BBB/2027285) | 1 | Back panel, about $3. Rated 10 A DC. The common KCD1 type usually only lists AC ratings |
 | GX16-2 plug and socket | 1 pair | 12 V into the base |
 | Inline blade fuse holder and 5 A car fuse (ATO) | 1 | At the power supply end of the cable. Spares are sold everywhere |
-| Wire: 18 AWG red and black, 24 AWG 4-core, 26 AWG 3-core | 2 m, 5 m, 5 m | Supply, motors, sensors and servo. Use flexible silicone wire through the joints |
+| 18 AWG wire, red and black | 2 m | 12 V supply |
+| 24 AWG silicone wire | 4 m | Base and shoulder motors |
+| 28 AWG silicone wire with 0.08 mm strands, at most 1.3 mm across, in several colours | 30 m | Everything that goes past the shoulder. Thicker wire does not fit the joints |
+| 30 AWG silicone wire | 5 m | Sensor leads and the servo lead |
 
 You already have the motors and the 12 V 30 A supply.
 
@@ -62,11 +66,32 @@ Join the converter's negative output to the board's ground. The servo and sensor
 
 **Motors.** The two wires of one coil go side by side in the plug. Find a coil by touching two wires together: the shaft gets harder to turn. If a motor hums without turning, its coils are mixed up. If it turns the wrong way, set `reverse` in `robot.toml` instead of rewiring.
 
-**Sensors.** With the marked face towards you and the legs down, the legs are 5 V, ground, signal from left to right (*check the drawing in the [datasheet](https://www.ti.com/lit/gpn/DRV5023)*). Signal goes to S and ground to G on the board. Take 5 V from the converter, not the board. Solder the 100 nF capacitor between S and G at the board end. It switches on when a south pole faces its marked side and ignores the north pole, so test which way round before gluing the magnet in.
+**Sensors.** With the marked face towards you and the legs down, the legs are 5 V, ground, signal from left to right (*check the drawing in the [datasheet](https://www.ti.com/lit/gpn/DRV5023)*). Signal goes to S and ground to G on the board. Take 5 V from the converter, not the board. Solder the 100 nF capacitor between S and G at the board end. Solder a small 100 nF capacitor across the sensor's 5 V and ground legs, because the supply wires are long. The sensor switches on when a south pole faces its marked side and ignores the north pole, so test which way round before gluing the magnet in.
 
 **Stop button.** Wire the normally closed contact between S and G of gpio.39. Pressing it, or a broken wire, stops the arm.
 
 **Gripper servo.** Red to the converter's 5 V, brown to ground, orange to the gpio.27 output with its voltage choice set to 5 V, never to 12 V (*check the label on the board*). Before fitting its pinion, send `$X`, `M3 S200` and `M3 S800` in the board's terminal: on the last one the shaft should turn anticlockwise seen from the shaft end. If it turns the other way, set `reverse` under `[gripper]` in `robot.toml`.
+
+## Cables through the arm
+
+| Cable | Wire | Cut to |
+|---|---|---|
+| Base motor | 4 x 24 AWG | 200 mm |
+| Shoulder motor | 4 x 24 AWG | 570 mm |
+| Elbow motor | 4 x 28 AWG | 1330 mm |
+| Wrist tilt motor | 4 x 28 AWG | 1460 mm |
+| Wrist roll motor | 4 x 28 AWG | 1520 mm |
+| 5 V and ground, shared by the servo and every sensor except the base one | 2 x 28 AWG | 1530 mm |
+| Servo signal, roll sensor signal | 1 x 28 AWG each | 1530 mm |
+| Elbow and tilt sensor signals | 1 x 28 AWG each | 1400 mm |
+| Shoulder sensor signal | 1 x 28 AWG | 600 mm |
+| Servo lead through the roll joint | 3 x 30 AWG | 250 mm |
+| Sensor leads | 3 x 30 AWG | 200 mm |
+
+The lengths come from the CAD and include 100 mm to spare. Section 11 of the build guide shows how to fold the wires in each joint.
+
+- **Shared 5 V pair.** By calculation it loses about 0.6 V when the servo stalls at an assumed 0.75 A, so the servo then gets about 4.4 V and grips a little weaker. The sensors work down to 2.5 V. Keep the 470 uF capacitor at the gripper end.
+- **Motor wires.** 28 AWG carries the 1.1 A, but the bundle gets warm. Feel it at the elbow during the temperature check.
 
 ## Fitting it in the base
 
