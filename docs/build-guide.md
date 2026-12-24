@@ -126,6 +126,8 @@ Melt the M3 and M4 inserts in before assembly: 6 M4 in each large output, 6 M4 i
 
 **Check magnet direction first.** The sensor reacts to one pole only, the south pole. Hold the magnet to a powered sensor and mark the side that switches it. That side must face the sensor.
 
+**Solder a 100 nF 0805 capacitor across the 5 V and ground legs of each sensor before you glue it in.** Bend the legs down to the bottom of the groove just behind the sensor body and put the capacitor on top. The groove is 1.6 mm deep at its shallowest, so buy one at most 1.0 mm thick. Nothing may stand proud of the plastic, because the magnet passes close above.
+
 ## 5. Gearboxes
 
 Build four: base, shoulder, elbow, wrist tilt. The wrist one has a single stage, so in step 5 leave out the first carrier and in step 7 there are no more planets.
@@ -183,9 +185,10 @@ Put a journal sleeve on the shoulder output, then the link. Tap in 2 dowels and 
 4. Run the servo lead through the gripper body and hub, out of the hub's side and back through the slot in the flange. The plug is wider than the hole, so slip the pins out of it first.
 5. Press the third 6806 into the nose from behind. Slide the nose over the hub and fix it with 4 M3x25.
 6. Screw the gripper body to the hub with 3 M3x8, reaching through the holes in the servo deck. Do this before the servo goes in, because the servo covers the screws.
-7. Fit the servo. **Before you press on the pinion, find out which way it turns.** Send 1000 µs, then 2000 µs. Looking at the shaft, it should turn counter-clockwise. If it turns clockwise, stop: the jaws would open and close the wrong way round.
-8. Set the servo to 1000 µs. Press on the pinion and fit the jaws closed.
-9. Slide the two lid halves in from the sides, behind the fingers, until they overlap in the middle. They are the same part, one turned over. Fit the 4 corner M3x10, open the jaws, then fit the 4 middle ones.
+7. Solder the servo's 470 µF capacitor (10 V, 8 mm across, 12 mm long) to the 5 V and ground wires at the servo end of the lead, with the stripe on ground. Cover both joints with heat-shrink. Pass it through the servo's opening and lay it across the space beside the servo, on the opposite side from the lead. It is meant to go in after the 3 gripper screws and before the servo. A 10 mm wide capacitor is too tight.
+8. Fit the servo. **Before you press on the pinion, find out which way it turns.** Send 1000 µs, then 2000 µs. Looking at the shaft, it should turn counter-clockwise. If it turns clockwise, stop: the jaws would open and close the wrong way round.
+9. Set the servo to 1000 µs. Press on the pinion and fit the jaws closed.
+10. Slide the two lid halves in from the sides, behind the fingers, until they overlap in the middle. They are the same part, one turned over. Fit the 4 corner M3x10, open the jaws, then fit the 4 middle ones.
 
 ## 11. Cables
 
@@ -236,4 +239,5 @@ The folds bend to 2 to 4 mm radius, which is tight. How many moves the wires las
 2. Follow the first power-up steps in `electronics/`, one motor at a time.
 3. Check that each joint moves the right way and that its home sensor trips before the hard stop.
 4. Move slowly and without a load until every joint has homed several times.
-5. Park the arm before you switch off. It sags about 8° onto its stops.
+5. During the 20 minute hold in `electronics/`, feel the wire bundle at the elbow. Three motors' wires run side by side there. If it is more than warm, park the arm, switch off and lower the motor current before you go on.
+6. Park the arm before you switch off. It sags about 8° onto its stops.
