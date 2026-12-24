@@ -18,12 +18,12 @@ Set `type = "esp32"` under `[board]` in `robot.toml` if you use it. This page is
 | Screw terminals, 5 mm | 2 | 12 V and 5 V |
 | 100 uF 35 V low-ESR capacitor | 5 | One beside each driver, across its 12 V and ground |
 | 10 k resistor | 7 | Pull-ups for five sensors, the stop button and the enable line |
-| 100 nF ceramic capacitor, 0805 size | 5 | One soldered across the 5 V and ground legs of each sensor |
+| 100 nF ceramic capacitor, 0805 size, at most 1.0 mm thick | 5 | One soldered across the 5 V and ground legs of each sensor |
 | 100 nF ceramic capacitor | 6 | One per sensor and one for the stop button, at the board |
 | Hall switch, [TI DRV5023BIQLPGM](https://www.digikey.com/en/products/detail/texas-instruments/DRV5023BIQLPGM/5181320), TO-92 | 5 | Homing sensors, about $0.50 each. Buy 8, the legs break easily. Not the DRV5033, which also reacts to the weak reversed field beside the magnet and could switch early |
 | 6 x 3 mm neodymium magnet | 5 | One per joint |
 | MG90S servo | 1 | Gripper |
-| 470 uF 10 V capacitor | 1 | Across the servo's supply, at the gripper |
+| 470 uF 10 V capacitor, at most 8 mm across and 12 mm long | 1 | Across the servo's supply, at the gripper |
 | 12 V to 5 V converter, 3 A, **fixed output**, sealed with wires | 1 | Feeds the ESP32, servo and sensors. About $10 to $13, for example [46 x 27 x 14 mm](https://www.newegg.com/p/1ZN-0059-00003). At most 60 x 30 x 20 mm. Avoid the ones with an adjusting screw: one wrong turn puts up to 12 V on 5 V parts |
 | 40 x 40 x 10 mm 12 V fan | 1 | Blows along the drivers. Needed, not optional. [Noctua NF-A4x10 FLX](https://www.noctua.at/en/products/nf-a4x10-flx) is the quiet choice at under 18 dB(A). It runs whenever the arm is on |
 | 16 mm latching stop button with a normally closed contact | 1 | Front panel. No more than 45 mm deep behind the panel, so check the drawing: some are over 60 mm |

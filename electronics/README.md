@@ -13,11 +13,11 @@ If you can't get one, or want to build your own, use the [plain ESP32 version](e
 | [Jackpot3 controller](https://www.elecrow.com/jackpot3-cnc-controller.html) | 1 | 80 x 100 mm, 9 to 24 V. $76.99 at Elecrow, but **out of stock on 2026-12-23**, expected back in late December or early January. The page can email you when it returns. [V1 Engineering](https://www.v1e.com/products/jackpot3-cnc-controller), who design it, were sold out too |
 | Hall switch, [TI DRV5023BIQLPGM](https://www.digikey.com/en/products/detail/texas-instruments/DRV5023BIQLPGM/5181320), TO-92 | 5 | Homing sensors, about $0.50 each. Buy 8, the legs break easily. Not the DRV5033, which also reacts to the weak reversed field beside the magnet and could switch early |
 | 6 x 3 mm neodymium magnet | 5 | One per joint |
-| 100 nF ceramic capacitor, 0805 size | 5 | One soldered across the 5 V and ground legs of each sensor |
+| 100 nF ceramic capacitor, 0805 size, at most 1.0 mm thick | 5 | One soldered across the 5 V and ground legs of each sensor |
 | 100 nF ceramic capacitor | 5 | One per sensor, at the board |
 | MG90S servo | 1 | Gripper |
 | 12 V to 5 V converter, 3 A, **fixed output**, sealed with wires | 1 | Feeds the servo and sensors. About $10 to $13, for example [46 x 27 x 14 mm](https://www.newegg.com/p/1ZN-0059-00003). At most 60 x 30 x 20 mm. Avoid the ones with an adjusting screw: one wrong turn puts up to 12 V on 5 V parts |
-| 470 uF 10 V capacitor | 1 | Across the servo's supply, at the gripper |
+| 470 uF 10 V capacitor, at most 8 mm across and 12 mm long | 1 | Across the servo's supply, at the gripper |
 | 40 x 40 x 10 mm 12 V fan | 1 | Blows along the driver chips. [Noctua NF-A4x10 FLX](https://www.noctua.at/en/products/nf-a4x10-flx) is the quiet choice at under 18 dB(A). It runs whenever the arm is on |
 | 16 mm latching stop button with a normally closed contact | 1 | Front panel. No more than 45 mm deep behind the panel, so check the drawing: some are over 60 mm |
 | Round 20 mm rocker switch, [ZF KCA2ANA1BBB](https://www.digikey.com/en/products/detail/zf-electronics/KCA2ANA1BBB/2027285) | 1 | Back panel, about $3. Rated 10 A DC. The common KCD1 type usually only lists AC ratings |
