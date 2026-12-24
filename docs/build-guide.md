@@ -107,7 +107,7 @@ Motors and the 12 V supply are left out because you have them. The controller, w
 
 All M3 and M4 screws are cap head unless noted. The countersunk ones (90° head, ISO 10642) are the screws you can see on the finished arm. Buy them in black steel, so that they match the dark parts. The dowel pins must be **hardened** (DIN 6325 or ISO 8734), because the needle bearings roll straight on them. Soft pins (ISO 2338) wear out. Use the servo's own screws for the servo and pinion. Buy a few spare inserts and screws.
 
-**Optional, for more lift:** a 17HS4023 motor (23 mm long, about 140 g, D-shaped 5 mm shaft) in place of the fifth 17HS4401 at the wrist roll. It weighs half as much at the far end of the arm, which raises the calculated payload from 250 g to 360 g at full stretch. It fits the same parts. It is also weaker, so grip things within about 20 mm of their middle, or they may turn the wrist.
+**Optional, for more lift:** a 17HS4023 motor (23 mm long, about 140 g, D-shaped 5 mm shaft) in place of the fifth 17HS4401 at the wrist roll. It weighs half as much at the far end of the arm, which raises the calculated payload from 250 g to 370 g at full stretch. It fits the same parts. It is also weaker, so grip things within about 20 mm of their middle, or they may turn the wrist.
 
 These were compared and kept. 6810 and 6806 are the lightest common bearings with room inside for the output bolts. The MG90S already squeezes with about 18 N, and the stronger MG92B would push the printed fingers past their goal. M3 and M4 inserts, screws and washers are all common sizes.
 

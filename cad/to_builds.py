@@ -292,7 +292,7 @@ def extras(proj, boxes, use, fix, turn, follow, U, J):
     for n, (g, k) in trim_jobs().items():
         c = 8 if g == "psu" else sum(i.group == g and i.kind == k for i in I.values())
         if k == "plug":
-            put(n, plain_file(n, f"Printed plugs, {where[g]}", 0.3 * c, colour("turret")).replace('"ABS"', '"PETG"').replace("only the outside size. The weight is typical, not measured.", "drawn together, printed one by one. The weight is estimated."))
+            put(n, plain_file(n, f"Printed plugs, {where[g]}", 0.3 * c, {"turret": "#565b64", "upper": colour("upper_cover")}.get(g, colour("turret"))).replace('"ABS"', '"PETG"').replace("only the outside size. The weight is typical, not measured.", "drawn together, printed one by one. The weight is estimated."))
         else:
             put(n, plain_file(n, f"Countersunk M3 screws, {where[g]}", 0.6 * c, "#34373d").replace('"ABS"', '"Steel"').replace("only the outside size.", "drawn without threads."))
         use(n, n); fix("base_shell" if g == "psu" else ROOTS[g], n, psu_place() if g == "psu" else None)

@@ -25,10 +25,10 @@ Every cable runs inside the body. The controller board fits in the base. Every s
 | Distance from shoulder, arm level | Estimated payload |
 |---|---|
 | 550 mm, fully stretched | 250 g |
-| 444 mm | 290 g |
-| 333 mm | 340 g |
+| 444 mm | 300 g |
+| 333 mm | 350 g |
 
-The shoulder is the limit at full stretch, the elbow closer in. These are calculated by `cad/sizing.py`, not measured. They assume 0.22 Nm per moving motor and 80% gearbox efficiency at the shoulder and elbow. The [shoulder test](docs/build-guide.md#2-build-and-test-the-shoulder-first) checks both guesses. A lighter wrist roll motor, a 17HS4023, would raise the first figure to about 360 g without printing anything again.
+The shoulder is the limit at full stretch, the elbow closer in. These are calculated by `cad/sizing.py`, not measured. They assume 0.22 Nm per moving motor and 80% gearbox efficiency at the shoulder and elbow. The [shoulder test](docs/build-guide.md#2-build-and-test-the-shoulder-first) checks both guesses. A lighter wrist roll motor, a 17HS4023, would raise the first figure to about 370 g without printing anything again.
 
 The arm weighs about 6.6 kg, of which about 4.3 kg is printed.
 
