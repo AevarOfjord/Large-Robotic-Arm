@@ -18,37 +18,38 @@ Try your real parts in `fit_coupon.stl`.
 | D-shaped hole: motor shaft | firm push | `SHAFT`, `SHAFT_FLAT` |
 | Tight 5 mm hole: steel pin | needs a tap or a clamp | `PIN_PRESS` |
 | Two holes: M3 screw | one cuts its own thread, one is clearance | `TAP3`, `M3` |
+| Three 9 mm holes on the tab: HK0509 needle bearing | the two-dot hole takes it with a firm push and holds it | `NEEDLE_PRESS`: the dots stand for 8.90, 8.95 and 9.00 mm |
 | Two wider holes: M3 and M4 inserts | insert sits on top, then melts in | `INSERT3`, `INSERT4` |
 | Small shallow pocket: 6x3 magnet | push fit | `MAG` in `cad/arm.py` |
-| Notched pocket: A3144 sensor | lies flush | `hall_pocket` in `cad/arm.py` |
+| Notched pocket: DRV5023 hall sensor | lies flush | `hall_pocket` in `cad/arm.py` |
 
 After a change, run `build.py` and `export.py` again.
 
 ### Gear test: pick the tightest planets your printer can do
 
-`gear_test.stl` is one gear stage at real size with 12 small planet gears, three in each of four fits. The dots on a gear give its fit number. The planets touch every other gear in the gearbox and turn on the pins, so changing them alone sets the play.
+`gear_test.stl` is one gear stage at real size with 12 small planet gears, three in each of four fits. The dots on a gear give its fit number. The planets touch every other gear in the gearbox, so changing them alone sets the play. You need three HK0509 needle bearings and four 5x20 pins. Both are used again in the arm.
 
 ![The gear test](gear-test.png)
 
 1. Trim any lip off the first layer. Tap four 5x20 pins into the plate, flush with its underside. You get them back afterwards by tapping them out from below.
-2. Stand three fit 1 planets on the outer pins and the small gear with the knob on the middle one. Lower the ring over them.
+2. Push a needle bearing into each of the three fit 1 planets by hand. Stand them on the outer pins and the small gear with the knob on the middle one. Lower the ring over them.
 3. Hold the plate and turn the knob through at least five full turns. It should turn evenly with two fingers, with no tight spot.
-4. If it binds, or a gear will not go onto its pin, try fit 2, then 3, then 4. Use the first one that turns evenly. If you cannot decide between two, take the looser one, because the gears grow a little when the motor is warm.
+4. If it binds, move the bearings to fit 2, then 3, then 4. Use the first one that turns evenly. If you cannot decide between two, take the looser one, because the gears grow a little when the motor is warm.
 
 | Fit | Total play at the shoulder | Base and elbow | Wrist tilt | Print these planets |
 |---|---|---|---|---|
-| 1, tightest | 0.2° | 0.3° | 0.3° | `1-gearboxes-other-fits/fit-1` |
-| 2 | 0.4° | 0.7° | 0.7° | `1-gearboxes`, the normal files |
-| 3 | 0.6° | 1.0° | 1.0° | `1-gearboxes-other-fits/fit-3` |
-| 4, loosest | 0.8° | 1.3° | 1.4° | `1-gearboxes-other-fits/fit-4` |
+| 1, tightest | 0.1° | 0.2° | 0.2° | `1-gearboxes-other-fits/fit-1` |
+| 2 | 0.2° | 0.4° | 0.4° | `1-gearboxes`, the normal files |
+| 3 | 0.3° | 0.5° | 0.5° | `1-gearboxes-other-fits/fit-3` |
+| 4, loosest | 0.4° | 0.6° | 0.7° | `1-gearboxes-other-fits/fit-4` |
 
-The play is calculated from the gaps in the design. Your prints will differ, so use the table to compare the fits. At 550 mm reach, 0.7° at the base is about 6 mm at the gripper. If you use fit 1, 3 or 4, leave out the planet files in `1-gearboxes`.
+The play is calculated from the gaps in the design. Your prints will differ, so use the table to compare the fits. At 550 mm reach, 0.4° at the base is about 3 mm at the gripper. If you use fit 1, 3 or 4, leave out the planet files in `1-gearboxes`.
 
 Check that your motor shafts have a flat and stick out about 24 mm.
 
 ## 2. Build and test the shoulder first
 
-The shoulder carries the most load, so prove it before printing the rest. It needs about 1.3 kg of plastic, one motor, two 6810 bearings, and all these parts are used in the finished arm.
+The shoulder carries the most load, so prove it before printing the rest. It needs about 1.3 kg of plastic, one motor, two 6810 bearings, nine needle bearings, and all these parts are used in the finished arm.
 
 Print the `shoulder_*` files from `1-gearboxes` and `3-shoulder` (with the planets your gear test chose), one `journal_sleeve_6810`, `bearing_spacer_6810_shoulder`, `turret` and `upper_link`.
 
@@ -73,12 +74,13 @@ Motors and the 12 V supply are left out because you have them. The controller, w
 |---|---|---|
 | 6810 bearing, 50x65x7 | 6 | base, shoulder, elbow |
 | 6806 bearing, 30x42x7 | 3 | 2 wrist tilt, 1 wrist roll |
+| HK0509 needle bearing, 5x9x9 | 30 | inside every planet gear |
 | Steel dowel pin 5x15 | 9 | first gear stage |
 | Steel dowel pin 5x20 | 9 | 3 wrist gears, 6 outputs |
 | Steel dowel pin 5x25 | 6 | last gear stage, base and elbow |
 | Steel dowel pin 5x30 | 3 | last gear stage, shoulder |
 | Magnet 6x3 mm | 5 | home sensors |
-| A3144 hall sensor | 5 | home sensors |
+| TI DRV5023BIQLPGM hall sensor | 5 | home sensors |
 | MG90S metal-gear servo | 1 | gripper |
 | M4 heat-set insert | 24 | 18 outputs, 6 turret |
 | M3 heat-set insert | 13 | 4 tilt output, 3 roll hub, 6 floor |
@@ -101,7 +103,11 @@ Motors and the 12 V supply are left out because you have them. The controller, w
 | M5 screw | 4 | floor to bench |
 | Plastic-safe grease | small tube | gears |
 
-All M3 and M4 screws are cap head unless noted. Use the servo's own screws for the servo and pinion. Buy a few spare inserts and screws.
+All M3 and M4 screws are cap head unless noted. The dowel pins must be **hardened** (DIN 6325 or ISO 8734), because the needle bearings roll straight on them. Soft pins (ISO 2338) wear out. Use the servo's own screws for the servo and pinion. Buy a few spare inserts and screws.
+
+**Optional, for more lift:** a 17HS4023 motor (23 mm long, about 140 g, D-shaped 5 mm shaft) in place of the fifth 17HS4401 at the wrist roll. It weighs half as much at the far end of the arm, which raises the calculated payload from 250 g to 360 g at full stretch. It fits the same parts. It is also weaker, so grip things within about 20 mm of their middle, or they may turn the wrist.
+
+These were compared and kept. 6810 and 6806 are the lightest common bearings with room inside for the output bolts. The MG90S already squeezes with about 18 N, and the stronger MG92B would push the printed fingers past their goal. M3 and M4 inserts, screws and washers are all common sizes.
 
 ## 4. Print
 
@@ -111,28 +117,31 @@ Print everything in PETG with a 0.4 mm nozzle and 0.2 mm layers. **Four files ne
 - [`print-list.csv`](print-list.csv) gives quantity, layer height, walls and infill for each file. The load tests assume these settings, so do not lower them. A number after `_x` in the name is also the quantity.
 - Only `wrist_body`, `grip_body` and `jaw` need supports.
 - `upper_link` and `upper_cover` take up 250x250 mm diagonally. Turn the brim off, or they will not fit the 256 mm bed.
+- `base_shell` stands upside down on its top edge, so its thick places grow out of the wall without supports.
+- Measure your rear switch before you print `rear_panel`. The hole is 20.2 mm with a small key notch at the top. The notch is worked out from the text of the maker's drawing and has not been checked against a real switch. Allow about 35 mm behind the panel for its plugs.
 - Measure your controller board before you print `base_shell`. The base motor's underside hangs 45 mm above the table, so nothing on the middle of the board may stand taller than about 30 mm above it.
-- The estimate is 4.2 kg of plastic, so plan for five 1 kg spools.
+- The estimate is 4.3 kg of plastic, so plan for five 1 kg spools.
 
 Melt the M3 and M4 inserts in before assembly: 6 M4 in each large output, 6 M4 in the turret floor, 4 M3 in the wrist output, 3 M3 in the roll hub and 6 M3 in the floor tabs. Glue a magnet into each of the five round pockets: turntable underside, both lugs on the upper link, wrist nose underside and the back of the roll hub.
 
-**Check magnet direction first.** An A3144 reacts to one pole only. Hold the magnet to a powered sensor and mark the side that switches it. That side must face the sensor.
+**Check magnet direction first.** The sensor reacts to one pole only, the south pole. Hold the magnet to a powered sensor and mark the side that switches it. That side must face the sensor.
 
 ## 5. Gearboxes
 
-Build four: base, shoulder, elbow, wrist tilt. The wrist one has a single stage, so skip step 4.
+Build four: base, shoulder, elbow, wrist tilt. The wrist one has a single stage, so in step 5 leave out the first carrier and in step 7 there are no more planets.
 
 ![Shoulder gearbox, exploded](gearbox.png)
 
 1. Screw the motor to the back of the housing with 4 M3x6 from inside. **The wrist housing is different**, because the screw heads cannot pass its gear teeth. Put the 4 screws in the motor first, about 3 turns each. Push the heads through the round ends of the slots from behind, turn the motor to the narrow ends, and tighten.
 2. Push the small sun gear onto the shaft, lined up with the flat.
 3. Press the steel pins into the carriers so they stick out on the flat side, away from the gear or shaft. Use 5x15 for every first carrier. For the outputs use 5x30 in the shoulder, 5x25 in the base and elbow, and 5x20 in the wrist. Push each pin right home, level with the far side of the disc.
-4. Grease the three first-stage planets and stand them in the housing around the sun, evenly spaced. Lower the first carrier so its pins go into them. The gear on top of it drives the next stage.
-5. Push the bearings into the cap from the gear side: bearing, spacer, bearing. Push the output through them from the same side. The shoulder's spacer is the thicker one.
-6. Grease the last three planets and stand them around the driving gear in the same way. In the shoulder, base and elbow, the short round hub on each planet faces down, towards the first stage.
-7. Lower the cap and output onto the housing so the pins go into the planets. Turn the output a little until everything seats without force.
-8. Screw the cap down: M3x12 for the shoulder, M3x30 for base and elbow, M3x25 for the wrist.
-9. Turn the output slowly by hand through a full turn. It should feel even. If it binds, print the planets again in the next looser fit. The rest of the gearbox stays the same.
+4. Push one needle bearing into each first-stage planet, to the middle, and two into each last-stage planet, level with the end that has no hub. The wrist planets take one each. Press on the stamped, flat end with a vice or clamp, never with a hammer. Put a little grease on the rollers.
+5. Grease the teeth of the three first-stage planets and stand them in the housing around the sun, evenly spaced. Lower the first carrier so its pins go into them. The gear on top of it drives the next stage.
+6. Push the bearings into the cap from the gear side: bearing, spacer, bearing. Push the output through them from the same side. The shoulder's spacer is the thicker one.
+7. Grease the last three planets and stand them around the driving gear in the same way. In the shoulder, base and elbow, the short round hub on each planet faces down, towards the first stage.
+8. Lower the cap and output onto the housing so the pins go into the planets. Turn the output a little until everything seats without force.
+9. Screw the cap down: M3x12 for the shoulder, M3x30 for base and elbow, M3x25 for the wrist.
+10. Turn the output slowly by hand through a full turn. It should feel even. If it binds, print the planets again in the next looser fit. The rest of the gearbox stays the same.
 
 The caps are different: `deck` for the base, `shoulder_cap`, `elbow_cap` and `tilt_cap`. The housings differ too: `medium_gearbox_base` and `medium_gearbox_elbow`.
 

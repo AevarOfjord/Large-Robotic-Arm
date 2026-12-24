@@ -28,13 +28,13 @@ Every cable runs inside the body. The controller board fits in the base.
 | 444 mm | 290 g |
 | 333 mm | 340 g |
 
-The shoulder is the limit at full stretch, the elbow closer in. These are calculated by `cad/sizing.py`, not measured. They assume 0.22 Nm per moving motor and 80% gearbox efficiency at the shoulder and elbow. The [shoulder test](docs/build-guide.md#2-build-and-test-the-shoulder-first) checks both guesses.
+The shoulder is the limit at full stretch, the elbow closer in. These are calculated by `cad/sizing.py`, not measured. They assume 0.22 Nm per moving motor and 80% gearbox efficiency at the shoulder and elbow. The [shoulder test](docs/build-guide.md#2-build-and-test-the-shoulder-first) checks both guesses. A lighter wrist roll motor, a 17HS4023, would raise the first figure to about 360 g without printing anything again.
 
-The arm weighs about 6.6 kg, of which about 4.2 kg is printed.
+The arm weighs about 6.6 kg, of which about 4.3 kg is printed.
 
 ## Load tests
 
-Seventeen printed parts were tested in simulation under 29 loads: the full working load held for 100 hours, and a jammed joint with the motor pulling as hard as it can. The goal was 3 times the load for work and 2 times for a jam. Every part reaches its goal. The closest are the shoulder's inner sun gear and the turret, at 3.06 and 3.05. The upper arm sags about 1.2 mm.
+Seventeen printed parts were tested in simulation under 29 loads: the full working load held for 100 hours, and a jammed joint with the motor pulling as hard as it can. The goal was 3 times the load for work and 2 times for a jam. Every part reaches its goal. The closest are the shoulder's inner sun gear and the turret, at 3.06 and 3.01. The upper arm sags about 1.2 mm.
 
 These are estimates for one part at a time, for a typical PETG print. They can be off by a factor of two. They do not cover screws, melted-in inserts, press fits, bearings, wear, heat, knocks or a poor print. Do the [shoulder test](docs/build-guide.md#2-build-and-test-the-shoulder-first) before you print the rest, and have someone qualified look the arm over before you rely on it.
 
@@ -42,9 +42,11 @@ These are estimates for one part at a time, for a typical PETG print. They can b
 
 They bolt straight onto the motors and fit inside a closed body. In [How To Mechatronics' tests](https://howtomechatronics.com/how-it-works/what-is-the-best-3d-printed-drive-for-your-next-robotic-project/), printed planetary gears kept running while a printed cycloidal drive wore out after about 2 hours.
 
+Every planet gear turns on needle bearings that roll on hardened steel pins. This removes the loose pin holes that made up more than half of the play, and a printed hole that would wear.
+
 Wrist roll has no gearbox because it carries almost no load.
 
-The planet gears come in four fits. The normal files should leave about 0.4° of free play at the shoulder and 0.7° at the base, elbow and wrist tilt, calculated and not measured. A [small gear test](docs/build-guide.md#gear-test-pick-the-tightest-planets-your-printer-can-do) shows whether your printer can go tighter or needs a looser set.
+The planet gears come in four fits. The normal files should leave about 0.2° of free play at the shoulder and 0.4° at the base, elbow and wrist tilt, calculated and not measured. A [small gear test](docs/build-guide.md#gear-test-pick-the-tightest-planets-your-printer-can-do) shows whether your printer can go tighter or needs a looser set.
 
 ## Build it
 

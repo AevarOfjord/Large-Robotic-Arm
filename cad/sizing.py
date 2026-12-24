@@ -42,6 +42,8 @@ def load():
             m = 280
         elif "bearing_" in n:
             m = 24 if base == "tilt" else 52
+        elif "_needle" in n:
+            m = 2
         elif "_pin" in n:
             m = t.volume * STEEL
         elif n in grams or n in alias:
@@ -96,10 +98,13 @@ if __name__ == "__main__":
         by[g] = by.get(g, 0) + m
     print("weights (kg):", {k: round(float(v), 2) for k, v in by.items()}, "moving above the base", round(sum(v for k, v in by.items() if k != "base"), 2), "total", round(sum(by.values()), 2))
     print("limits moving (Nm):", {j: round(limit(j), 1) for j in RATIO})
-    for name, pose in (("straight out, 550 mm", dict(shoulder=90)), ("elbow bent, 420 mm", dict(shoulder=30, elbow=70, wrist=-10)),
-                       ("close in, 300 mm", dict(shoulder=0, elbow=110, wrist=-20))):
+    light = [(g, n, 0.140 * FASTENERS, c + [8.5, 0, 0]) if n == "roll_motor" else (g, n, m, c) for g, n, m, c in P]
+    POSES = (("straight out, 550 mm", dict(shoulder=90)), ("elbow bent, 420 mm", dict(shoulder=30, elbow=70, wrist=-10)),
+                       ("close in, 300 mm", dict(shoulder=0, elbow=110, wrist=-20)))
+    for name, pose in POSES:
         w, why, t = payload(P, pose)
         F = frames(**pose)
         r = (F["grip"] @ [TOOL, 0, 0, 1])[0]
         e = moments(P, 0, pose)
         print(f"{name}: reach {r:.0f} mm, payload", "none" if w is None else f"{w*1000:.0f} g", "limited by", why, "| empty arm needs", {j: round(float(v), 1) for j, v in e.items()})
+    print("with a 23 mm, 140 g motor for the wrist roll:", {name: f"{payload(light, pose)[0] * 1000:.0f} g" for name, pose in POSES})

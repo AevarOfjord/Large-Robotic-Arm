@@ -15,9 +15,14 @@ INSERT3, INSERT4 = 4.1, 5.6   # brass heat-set inserts
 NUT3, NUT3H = 5.8, 2.6
 THIN = 0.04             # taken off each tooth flank of every gear except the planets
 
-# Planets touch both the sun and the ring and turn on the pins, so they alone set the play in a gearbox.
-# They come in four fits, tightest first: (taken off each planet tooth flank, pin hole). gear_test shows which one a printer can do.
-FITS = {1: (-0.02, 5.05), 2: (0.0, 5.10), 3: (0.02, 5.15), 4: (0.04, 5.20)}
+# Every planet turns on HK0509 needle bearings, which roll on the hardened 5 mm pins.
+NEEDLE = (5, 9, 9)      # bore, outside, length
+NEEDLE_PRESS = 8.95     # hole for the bearing in the planet
+NEEDLE_SLACK = 0.015    # bearing on pin, from the usual tolerances (5.010-5.028 on 5.004-5.012)
+
+# Planets touch both the sun and the ring, so they alone set the play in a gearbox. They come in four fits,
+# tightest first: what is taken off each planet tooth flank. gear_test shows which one a printer can do.
+FITS = {1: -0.02, 2: 0.0, 3: 0.02, 4: 0.04}
 FIT = 2                 # the fit used in the model
 
 B10, B06 = (50, 65, 7), (30, 42, 7)     # 6810 and 6806 bearings

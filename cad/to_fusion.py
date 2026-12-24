@@ -26,7 +26,8 @@ SIZES = {"base": MEDIUM, "shoulder": LARGE, "elbow": MEDIUM, "tilt": SMALL}
 SHORT = {"base": "medium", "shoulder": "shoulder", "elbow": "medium", "tilt": "wrist"}
 METAL, BRASS, BLACK = "#b8bec6", "#c9a24a", "#30343b"
 STATIC_BOUGHT = {"motor": "NEMA 17 motor 17HS4401", "bearing_6810": "Bearing 6810, 50x65x7", "bearing_6806": "Bearing 6806, 30x42x7",
-                 "pin_15": "Steel dowel pin 5x15", "pin_20": "Steel dowel pin 5x20", "pin_25": "Steel dowel pin 5x25", "pin_30": "Steel dowel pin 5x30"}
+                 "pin_15": "Steel dowel pin 5x15", "pin_20": "Steel dowel pin 5x20", "pin_25": "Steel dowel pin 5x25", "pin_30": "Steel dowel pin 5x30",
+                 "needle": "Needle bearing HK0509, 5x9x9"}
 
 
 def item_file(i):
@@ -121,6 +122,8 @@ def build_list():
                 pf = f"{short}_planet" if short == "wrist" else f"{short}_planet_{i + 1}"
                 put(pf, pf, "#d9dde2", None, o @ move(x, y) @ rot([0, 0, 1], 180 / pl + a - a * rg / pl), p)
                 joints.append(dict(name=f"{tag} planet {i + 1}.{k + 1}", a=holder, b=p, at=(W @ o @ move(x, y)).tolist(), follows=joint, ratio=-sgn * rate * rg / pl))
+                for w, h in enumerate(act.needles(size, i), 1):         # they turn with their planet
+                    put("needle", STATIC_BOUGHT["needle"], METAL, f"with:{p}", o @ move(x, y, h), f"{tag}_needle_{i + 1}_{k + 1}_{w}", "Gearbox")
                 n = {"shoulder": "pin_30", "tilt": "pin_20"}.get(tag, "pin_25") if last else "pin_15"
                 # pins of a floating carrier travel with it
                 put(n, STATIC_BOUGHT[n], METAL, holder if last else f"with:{ci}", o @ move(x, y, zs[i][3] - 0.1 - int(n[4:])), f"{tag}_pin_{i + 1}_{k + 1}", "Gearbox")

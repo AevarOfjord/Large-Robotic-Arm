@@ -18,7 +18,7 @@ if __name__ == "__main__":
         assert (s + r) % 3 == 0 and r == s + 2 * p
         c = m * (s + p) / 2
         ring = ring_gear(r, p, m, -S, THIN)
-        pl = gear(p, m, -S, FITS[fit][0])
+        pl = gear(p, m, -S, FITS[fit])
         sun = gear(s, m, S, THIN)
         worst, play = 0, []
         for f in np.linspace(0, 1, 13):

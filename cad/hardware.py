@@ -81,8 +81,8 @@ def shape(i):
         return arm.plug(i.data["d"], i.data["l"])
     if i.kind == "magnet":
         return cyl(6, 0, 3)
-    if i.kind == "sensor":              # A3144 lying flat, marked face up, legs towards +x
-        s = box((-1.5, 1.5), (-2.05, 2.05), (-1.6, 0))
+    if i.kind == "sensor":              # TO-92 hall sensor lying flat, marked face up, legs towards +x
+        s = box((-1.6, 1.6), (-2.05, 2.05), (-1.55, 0))
         for y in (-1.27, 0, 1.27):
             s = s.union(box((1.4, 7.0), (y - 0.2, y + 0.2), (-1.0, -0.6)))
         return s
@@ -196,15 +196,15 @@ def items():
     mag("tilt_magnet", "wrist", frame((arm.TI_MAG_R, 0, -26 + d - 3.1)))
     y, z = polar(19.7, arm.RO_A0)
     mag("roll_magnet", "grip", frame((arm.HUB_X[0] + 0.1, y, z), (1, 0, 0), (0, 1, 0)))
-    hall = lambda n, g, f, r, ang, zt: I.append(Item(n, "A3144 hall sensor", g, f @ frame((*polar(r, ang), zt), (0, 0, 1), (*polar(1, ang), 0)), "sensor"))
+    hall = lambda n, g, f, r, ang, zt: I.append(Item(n, "DRV5023BI hall sensor", g, f @ frame((*polar(r, ang), zt), (0, 0, 1), (*polar(1, ang), 0)), "sensor"))
     hall("base_sensor", "base", G["base"], arm.MAG_B, arm.stops("base", 0, 1, arm.B_HALF)[2] + 180, face(MEDIUM))
     hall("shoulder_sensor", "turret", G["shoulder"], arm.MAG_R["shoulder"], arm.stops(**arm.SH_STOP)[2], face(LARGE))
     hall("elbow_sensor", "fore", G["elbow"], arm.MAG_R["elbow"], arm.stops(**arm.EL_STOP)[2], face(MEDIUM))
     h = arm.stops("wrist", 0, -1, 5, 0)[2]
     x, y = polar(arm.TI_MAG_R, h)
-    I.append(Item("tilt_sensor", "A3144 hall sensor", "fore", frame((L2 + x, y, TILT_FACE + 8.6), (0, 0, 1), (*polar(1, h + 90), 0)), "sensor"))
+    I.append(Item("tilt_sensor", "DRV5023BI hall sensor", "fore", frame((L2 + x, y, TILT_FACE + 8.6), (0, 0, 1), (*polar(1, h + 90), 0)), "sensor"))
     y, z = polar(20, arm.R_SENS)
-    I.append(Item("roll_sensor", "A3144 hall sensor", "wrist", frame((26, y, z), (1, 0, 0), (0, *polar(1, arm.R_SENS))), "sensor"))
+    I.append(Item("roll_sensor", "DRV5023BI hall sensor", "wrist", frame((26, y, z), (1, 0, 0), (0, *polar(1, arm.R_SENS))), "sensor"))
     # ---- everything else you buy
     def other(n, label, g, build):
         I.append(Item(n, label, g, np.eye(4), "other", data={"build": build}))
@@ -213,7 +213,7 @@ def items():
     U = lambda s, h: arm.up(s, h)
     t = TABLE_Y + arm.FLOOR_T
     other("controller", "Controller board, 80x100 mm", "base", lambda: U(box((-40, 40), (-50, 50), (5.05, 6.65)), t))
-    other("fan", "40x40x10 mm 12 V fan", "base", lambda: U(box((-20, 20), (78.8, 88.8), (0.05, 40.05)).cut(
+    other("fan", "40x40 mm 12 V fan, 10 or 11 mm thick", "base", lambda: U(box((-20, 20), (78.8, 89.9), (0.05, 40.05)).cut(
         cq.Workplane("XZ", origin=(0, 100, 20.05)).circle(18.5).extrude(30)), t))
     other("converter", "12 V to 5 V converter, 3 A", "base", lambda: U(box((-30, 30), (-86, -57), (0.05, 20)).intersect(cyl(2 * 105.5, 0, 30)), t))
     s0 = SHELL_Y[0]
@@ -222,8 +222,8 @@ def items():
     px = arm.PANEL_X - 5
     other("power_socket", "GX16-2 socket", "base", lambda: U(xcyl(16, px - 12, px + 14).union(xcyl(18, px - 5, px - 3.05)).translate((0, -32, 17)), s0))
     other("power_socket_nut", "(comes with the power socket)", "base", lambda: U(xcyl(20, px + 0.05, px + 3).cut(xcyl(16.05, px - 1, px + 4)).translate((0, -32, 17)), s0))
-    other("power_switch", "KCD1 rocker switch", "base", lambda: U(box((px - 3.05, px + 14), (-9.4, 9.4), (10.6, 23.4)).union(
-        box((px - 5, px - 3.05), (-10.5, 10.5), (9.5, 24.5))), s0))
+    other("power_switch", "ZF KCA2ANA1BBB rocker switch", "base", lambda: U(xcyl(19.8, px - 3.05, px + 23).union(
+        xcyl(25, px - 5, px - 3.05)).translate((0, 0, 17)), s0))
     # ---- printed plugs over the screws
     plug = lambda n, d, g, m, l=5: I.append(Item(n, "printed plug", g, m, "plug", data={"d": d, "l": l}))
     for k, p in enumerate(arm.U_COVER, 1):
@@ -252,6 +252,7 @@ def shopping():
     for s, tags in ((LARGE, 1), (MEDIUM, 2), (SMALL, 1)):
         for l in act.PIN_L[s.name]:
             c[f"Steel dowel pin 5x{l}"] += 3 * tags
+        c["Needle bearing HK0509, 5x9x9"] += 3 * tags * sum(len(act.needles(s, i)) for i in range(len(s.stages)))
     return {k: v for k, v in sorted(c.items()) if not k.startswith(("printed", "("))}
 
 

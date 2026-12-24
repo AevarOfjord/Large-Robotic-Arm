@@ -33,7 +33,7 @@ T = {
     "bearing_spacer_6810": None, "journal_sleeve_6810": None, "bearing_spacer_6806": None, "journal_sleeve_6806": None,
     # base
     "floor": ("arm.floor()", KEEP, 1, "2-base", 4, 25, ""),
-    "base_shell": ("arm.base_shell()", KEEP, 1, "2-base", 4, 15, ""),
+    "base_shell": ("arm.base_shell()", FLIP, 1, "2-base", 4, 15, ""),
     "rear_panel": ("arm.rear_panel()", STAND, 1, "2-base", 4, 30, ""),
     "deck": ("arm.deck()", FLIP, 1, "2-base", 6, 80, ""),
     "base_stop": ("arm.base_stop()", KEEP, 1, "2-base", 6, 100, ""),

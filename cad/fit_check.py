@@ -225,7 +225,7 @@ def walk(access):
 
 def motion():
     """Screws, plugs, sensors and electronics of one link against everything on the links beyond the joint."""
-    from arm import HOME, LIMITS, travel
+    from arm import HOME, LIMITS, SENSOR_PAST, travel
     from check import load
     I = hw.items()
     B = {i.name: (i.group, to_manifold(i.solid(), 0.05)) for i in I}
@@ -257,9 +257,10 @@ def motion():
         A, C = T[a.group] @ a.m, T[b.group] @ b.m
         d = np.linalg.inv(C) @ (A @ [0, 0, 0, 1])
         side, gap = math.hypot(*d[:2]), d[2]
-        ok = side < 1.0 and 0 < gap < 3.5
+        lift = {"base": 76, "shoulder": 38, "elbow": 34, "wrist": 33.5, "roll": 20}[j] * math.radians(SENSOR_PAST[j])
+        ok = abs(side - lift) < 0.5 and 0 < gap < 3.5
         bad += not ok
-        print("ok  " if ok else "FAIL", f"{j} home sensor: magnet {gap:.1f} mm above, {side:.1f} mm to the side")
+        print("ok  " if ok else "FAIL", f"{j} home sensor: magnet {gap:.1f} mm above, {side:.1f} mm to the side at the stop, {lift:.1f} wanted")
     return bad
 
 

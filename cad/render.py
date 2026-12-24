@@ -21,6 +21,8 @@ def colour(n):
         return COL[n]
     if "motor" in n or "stop" in n:
         return DARK
+    if "needle" in n:
+        return STEEL
     if "planet" in n:
         return GOLD
     if "sun" in n or "carrier" in n or "pinion" in n:
@@ -79,7 +81,7 @@ if __name__ == "__main__":
     P = load()
     D = ROOT / "docs"
     reach = dict(base=25, shoulder=25, elbow=75, wrist=35, roll=0)
-    which = sys.argv[1:] or ["arm", "back", "parked", "inside", "gearbox"]
+    which = sys.argv[1:] or ["arm", "back", "parked", "inside", "gearbox", "test"]
     if "arm" in which:
         scene(posed(P, reach), D / "arm.png", (520, 330, 900), (110, -20, 0), 330)
     if "back" in which:
@@ -101,6 +103,10 @@ if __name__ == "__main__":
             if not n.startswith("shoulder_") or n == "shoulder_stop":
                 continue
             k = next(i for i, o in enumerate(order) if n[9:].startswith(o))
-            v = t.vertices + (np.array([-205, 0, 0]) * 0) + np.array([0, 0, off[k]])
+            v = t.vertices + (np.array([-205, 0, 0]) * 0) + np.array([0, 0, off[k] + (13 if "needle" in n else 0)])
             items.append((v, t.faces, colour(n), 1))
         scene(items, D / "gearbox.png", (900, 330, 260), (0, -5, 95), 165, (2000, 1000))
+    if "test" in which:         # as printed, lying flat
+        t = trimesh.load(ROOT / "stl" / "0-test-first" / "gear_test.stl")
+        t.apply_transform(trimesh.transformations.rotation_matrix(-np.pi / 2, [1, 0, 0]))
+        scene([(t.vertices, t.faces, GOLD, 1)], D / "gear-test.png", (0, 900, 500), (0, 5, 0), 92, (1500, 1400))

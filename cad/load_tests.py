@@ -149,7 +149,7 @@ def tests():
         for kind, tq, target, secs in (("hold", WORK[tag], AGAIN, LONG), ("stall", MAX[tag], STALL, SHORT)):
             F = round(tq / (3 * c) * 1000 / 2 * UNEVEN, 1)
             word = "working" if kind == "hold" else "jammed"
-            x, y = flank(pl, m, -act.S, FITS[FIT][0])
+            x, y = flank(pl, m, -act.S, FITS[FIT])
             add(f"{tag}_planet_{kind}", f"{tag.capitalize()} planet: {word}", f"{tag}_planet_2_0",
                 [{"name": "Pin", "faces": [[0, 0, mid]]}],
                 [{"name": "Sun tooth", "faces": [r1([x, y, mid])], "newtons": [0, F, 0]},

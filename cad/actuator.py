@@ -5,7 +5,7 @@ front face: the motor body fills w = -40..0 and the output turns at w = END.
 
     sun on the motor shaft > planets > carrier with the next sun > planets > output
 
-The ring gear stays still and is part of the housing. Planets turn on 5 mm steel pins.
+The ring gear stays still and is part of the housing. Planets turn on needle bearings on 5 mm steel pins.
 """
 import math
 from dataclasses import dataclass
@@ -142,22 +142,34 @@ HUB = 1.5
 def planet(size, stage, fit=FIT):
     m, _, p, _ = size.stages[stage]
     a, b = size.z()[0][stage][:2]
-    thin, bore = FITS[fit]
+    thin, bore = FITS[fit], NEEDLE_PRESS
     holes = [(9, *q) for q in ring(m * p * 0.29, 5)] if m * p > 30 else []
     if stage == 0:
-        return teeth(p, m, -S, a, b, bore, holes, thin)
-    # stands on a short hub, so that its teeth pass above the flare of the gear below
-    return teeth(p, m, -S, a + HUB, b, bore, holes, thin).union(cyl(bore + 4, a, a + HUB + 0.1).cut(cyl(bore, a, a + 2)))
+        s = teeth(p, m, -S, a, b, bore, holes, thin)
+    else:       # stands on a short hub, so that its teeth pass above the flare of the gear below
+        s = teeth(p, m, -S, a + HUB, b, bore, holes, thin).union(cyl(bore + 4, a, a + HUB + 0.1).cut(cyl(bore, a, a + 2)))
+    # bevels lead the bearing in and swallow the wide first layer
+    return s.cut(cone(bore / 2 + 0.4, bore / 2, a, 0.4)).cut(cone(bore / 2, bore / 2 + 0.4, b - 0.4, 0.4))
+
+
+def needles(size, stage):
+    """Heights of the lower ends of the needle bearings in a planet: one in the middle, or two level with its top."""
+    a, b = size.z()[0][stage][:2]
+    l = NEEDLE[2]
+    return [(a + b - l) / 2] if b - a < 2 * l else [b - 2 * l, b - l]
+
+
+def needle(z=0.0):
+    return cyl(NEEDLE[1] - 0.06, z, z + NEEDLE[2] - 0.1).cut(cyl(NEEDLE[0] + 0.02, z - 1, z + NEEDLE[2] + 1))
 
 
 def play(size, fit=FIT):
     """Free turn at the output in degrees, both ways together, with the motor held.
 
     A planet leans on the sun one way and on the ring the other, so the gaps at both meshes add up to one
-    full gap. Its loose pin hole comes on top. Earlier stages count less by the ratio after them.
+    full gap. The slack of its bearing comes on top. Earlier stages count less by the ratio after them.
     """
-    thin, bore = FITS[fit]
-    slack = 2 * THIN + 2 * thin + bore - 5
+    slack = 2 * THIN + 2 * FITS[fit] + NEEDLE_SLACK
     out = 0
     for st in size.stages:
         out = out / (1 + st[3] / st[1]) + math.degrees(slack / dist(st))
@@ -165,20 +177,23 @@ def play(size, fit=FIT):
 
 
 def gear_test():
-    """One real gear stage, 8 mm tall, with a set of planets in each fit. A planet has as many dots as its fit number."""
+    """One real gear stage with a set of planets in each fit. A planet has as many dots as its fit number.
+
+    The same three needle bearings move from set to set, so the holes for them are a hand fit here.
+    """
     m, sn, p, r = STAGES["base/elbow"]
     c = dist(STAGES["base/elbow"])
-    out = [cyl(78, 0, 8).cut(ring_teeth_cut(r, p, m, -S, -1, 9)).translate((-40, 42, 0))]
+    out = [cyl(78, 0, 10).cut(ring_teeth_cut(r, p, m, -S, -1, 11)).translate((-40, 42, 0))]
     plate = cyl(72, 0, 8)                      # stands in for the carrier; pins tap out again from below
     for q in [(0, 0), *ring(c, 3)]:
         plate = plate.cut(cyl(PIN_PRESS, -1, 9, q))
     out.append(plate.translate((40, 42, 0)))
-    sun = cyl(24, 0, 5).cut(box((10.5, 13), (-1, 1), (-1, 6))).union(teeth(sn, m, S, 4.9, 14, 1.0)).cut(cyl(FITS[2][1], 1.5, 15))
+    sun = cyl(24, 0, 5).cut(box((10.5, 13), (-1, 1), (-1, 6))).union(teeth(sn, m, S, 4.9, 15.5, 1.0)).cut(cyl(5.1, 1.5, 16))
     out.append(sun.translate((-40, 42, 0)))
-    for f, (thin, bore) in FITS.items():
-        dots = [(1.6, *polar(6.2, 90 - 40 * i)) for i in range(f)]
+    for f, thin in FITS.items():
+        dots = [(1.6, *polar(6.6, 90 - 40 * i)) for i in range(f)]
         for k in range(3):
-            out.append(teeth(p, m, -S, 0, 8, bore, dots, thin).translate((28 * f - 70, -14 - 28 * k, 0)))
+            out.append(teeth(p, m, -S, 0, 10, NEEDLE[1], dots, thin).translate((28 * f - 70, -14 - 28 * k, 0)))
     s = out[0]
     for o in out[1:]:
         s = s.add(o)
@@ -279,6 +294,8 @@ def assembled(size, prefix="", turn=0.0):
             g = planet(size, i).rotate((0, 0, 0), (0, 0, 1), 180 / pl + a - a * rg / pl)
             x, y = polar(dist(st), a)
             p[f"{prefix}planet{i+1}_{k}"] = g.translate((x, y, 0))
+            for j, z in enumerate(needles(size, i), 1):
+                p[f"{prefix}planet{i+1}_{k}_needle{j}"] = needle(z).translate((x, y, 0))
             p[f"{prefix}pin{i+1}_{k}"] = spin(pins(size, i)[k], th[i])
         p[f"{prefix}carrier{i+1}"] = carrier(size, i) if i == len(size.stages) - 1 else spin(carrier(size, i), th[i])
     p[f"{prefix}bearing_a"] = _bearing(size.bearing, b1)

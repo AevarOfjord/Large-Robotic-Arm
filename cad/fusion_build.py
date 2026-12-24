@@ -94,13 +94,13 @@ def tree():
                 s = o.component.occurrences.addNewComponent(I)
                 s.component.name = f"{t} {f.lower()}"
                 sub[g, f] = s
-    n = 0
+    n, riders = 0, {p["group"] for p in J["places"]}
     for p in sorted(J["places"], key=lambda p: str(p["group"]).startswith("with:")):
         c, m, g = by[p["file"]], matrix(p["m"]), p["group"]
         if g is None:
-            if p["inst"].endswith("_carrier"):          # carries its own pins
+            if "with:" + p["inst"] in riders:          # a carrier with its pins, a planet with its bearings
                 h = root.occurrences.addNewComponent(I)
-                h.component.name = p["inst"].replace("_", " ") + " with pins"
+                h.component.name = p["inst"].replace("_", " ") + (" with pins" if p["inst"].endswith("_carrier") else " with bearings")
                 h.component.occurrences.addExistingComponent(c, m)
                 carriers[p["inst"]] = h
                 o = h

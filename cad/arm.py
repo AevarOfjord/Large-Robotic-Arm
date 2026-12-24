@@ -20,6 +20,9 @@ LIMITS = {"base": (-165, 165), "shoulder": (-110, 110), "elbow": (-135, 135),
           "wrist": (-100, 100), "roll": (-150, 150)}
 HOME = {"base": -1, "shoulder": -1, "elbow": 1, "wrist": -1, "roll": -1}   # which end has the sensor
 PAST_HOME, PAST_OTHER = 8, 5        # hard stops, degrees beyond the soft limit
+# Degrees from the home stop to the middle of the sensor, still further out. A magnet switches its sensor 4 to 5 mm
+# before it is over it, so a sensor at the stop itself would already trip inside the joint's travel.
+SENSOR_PAST = {"base": 1.2, "shoulder": 4.8, "elbow": 5.6, "wrist": 6.0, "roll": 9.4}
 CAPZ = 37.0                         # shoulder and elbow cap face
 HUBZ = CAPZ + act.CAVITY            # face of the upper arm that bolts to both outputs
 W = 6.0                             # shell wall that takes screws
@@ -46,7 +49,8 @@ def stops(joint, a0, sgn, half_moving, mu=0.0):
     """
     lo, hi = travel(joint)
     ends = sorted((a0 + sgn * lo + mu, a0 + sgn * hi + mu))
-    home = a0 + sgn * (lo if HOME[joint] < 0 else hi) + mu
+    p = SENSOR_PAST[joint]
+    home = a0 + sgn * (lo - p if HOME[joint] < 0 else hi + p) + mu
     return ends[1] + half_moving, ends[0] - half_moving + 360, home
 
 
@@ -56,7 +60,7 @@ def screw(p, z_head, z_tip, d=M3, head=6.2, depth=20):
 
 
 def hall_pocket(r, ang, z):
-    """Seat for an A3144 lying flat, printed side up, with a groove for its legs and wires."""
+    """Seat for an hall sensor (TO-92 size) lying flat, printed side up, with a groove for its legs and wires."""
     s = box((r - 1.7, r + 1.7), (-2.3, 2.3), (z - 1.7, z + 1)).union(box((r, r + 9), (-2.3, 2.3), (z - 1.7, z + 1)))
     return s.rotate((0, 0, 0), (0, 0, 1), ang)
 
@@ -143,6 +147,11 @@ def base_shell():
     s = cyl(2 * R_B, 0, h).cut(cyl(2 * R_B - 7, 0, h))
     s = s.union(box((-R_B, PANEL_X), (-60, 60), (0, PANEL_H + 10)).intersect(cyl(2 * R_B, 0, h)))
     s = s.union(box((99, R_B), (-16, 16), (5, 37)).intersect(cyl(2 * R_B - 2, 0, h)))
+    # the shell prints upside down; these slopes carry the two thick places on its wall without supports
+    for prof, y in (([(-R_B, PANEL_H + 9.9), (PANEL_X, PANEL_H + 9.9), (-R_B, PANEL_H + 10 + R_B + PANEL_X)], 60),
+                    ([(R_B, 36.9), (99, 36.9), (R_B, 37 + R_B - 99)], 16)):
+        w = cq.Workplane("XZ", origin=(0, y, 0)).polyline(prof).close().extrude(2 * y)
+        s = s.union(w.intersect(cyl(2 * R_B - 1, 0, h)))
     for a in PILLARS:
         p = polar(R_PIL, a)
         z0 = 48 if a in (150, 210) else 0.5
@@ -157,7 +166,8 @@ def base_shell():
     for side in (90, 270):
         for i in range(-5, 6):
             s = s.cut(box((95, R_B + 2), (-1.4, 1.4), (7, 35)).rotate((0, 0, 0), (0, 0, 1), side + i * 3.6))
-    s = s.cut(cyl(2 * R_B + 2, 56, 58).cut(cyl(2 * R_B - 2.4, 56, 58)))     # shadow line
+    r = R_B - 1.2                   # shadow line, sloped on the side that hangs while printing
+    s = s.cut(cq.Workplane("XZ").polyline([(r, 58), (r, 56), (R_B + 1, 56 - (R_B + 1 - r)), (R_B + 1, 58)]).close().revolve(360, (0, 0, 0), (0, 1, 0)))
     for a in TABS:
         q = xcyl(M3, 95, 115, (0, 9)).union(xcyl(6.2, R_B - 1.8, 115, (0, 9)))
         s = s.cut(q.rotate((0, 0, 0), (0, 0, 1), a))
@@ -167,14 +177,21 @@ def base_shell():
 PANEL_SCREWS, PANEL_Z = [-46, 0, 46], PANEL_H + 3.1
 
 
+def _switch_hole(x):
+    """Snap-in hole for a ZF KC round rocker. It clips to 1.5 to 2.5 mm, so the panel is thinned behind it.
+    The small notch at the top takes the switch's key; its size is read from the drawing's numbers, not from the part."""
+    s = xcyl(20.2, x - 4, x + 1, (0, 17)).union(xcyl(27, x - 0.8, x + 1, (0, 17)))
+    return s.union(box((x - 4, x + 1), (-1.2, 1.2), (17, 28.1)))
+
+
 def rear_panel():
-    """16 mm round power socket, rocker switch and USB-C, from the electronics plan."""
+    """16 mm round power socket, round 20 mm rocker switch and USB-C, from the electronics plan."""
     x = PANEL_X - 5
     s = box((x - 3, x), (-PANEL_W / 2 + 0.3, PANEL_W / 2 - 0.3), (0.3, PANEL_H + 5.9))
     for y in PANEL_SCREWS:
         s = s.cut(xcyl(M3, x - 4, x + 1, (y, PANEL_Z)))
     s = s.cut(xcyl(16.2, x - 4, x + 1, (-32, 17)))
-    s = s.cut(box((x - 4, x + 1), (-9.6, 9.6), (10.4, 23.6)))
+    s = s.cut(_switch_hole(x))
     return s.cut(box((x - 4, x + 1), (25.5, 38.5), (13, 21)).edges("|X").fillet(3))
 
 
@@ -197,9 +214,9 @@ def floor():
     s = s.union(box((-10, 10), (50.4, 53), (t - 1, t + 9))).union(box((-10, 10), (-53, -50.4), (t - 1, t + 9)))
     # 40 mm fan stands in a slot on the +y side; converter sits on the other
     for x in (-23.4, 20.4):
-        q = box((x, x + 3), (76, 91), (t - 1, t + 20)).cut(box((-20.3, 20.3), (78.6, 89), (t, t + 21)))
+        q = box((x, x + 3), (76, 92.1), (t - 1, t + 20)).cut(box((-20.3, 20.3), (78.6, 90.1), (t, t + 21)))
         s = s.union(q)
-    s = s.union(box((-20, 20), (76, 78.4), (t - 1, t + 3))).union(box((-20, 20), (89.2, 91), (t - 1, t + 3)))
+    s = s.union(box((-20, 20), (76, 78.4), (t - 1, t + 3))).union(box((-20, 20), (90.3, 92.1), (t - 1, t + 3)))
     for x in (-32.5, 30.3):
         s = s.union(box((x, x + 2.2), (-83, -60), (t - 1, t + 8)))
     return s
@@ -372,7 +389,7 @@ def upper_cover():
 A_R0, A_R1 = 48.0, 38.0
 AZ = (-80.5, -42.0, CAPZ - act.FLANGE_T)      # floor, split, roof
 X_END = 150.0
-A_W = 3.0            # forearm shell; thin because every gram out here costs payload
+A_W, A_WL = 3.0, 2.5 # forearm side walls, upper and lower half; thin because every gram out here costs payload
 TILT_FACE = -37.0
 A_JOIN = capsule_points(A_R0, A_R1, L2, 5.2, [("a", 180), ("a", 110), ("a", 250), ("t", 60), ("u", 60), ("t", 135), ("u", 135)])
 A_CAP = [(44.2, a) for a in (40, 80, 120, 180, 240, 280, 320)]
@@ -432,10 +449,11 @@ def elbow_body():
 
 def fore_lower():
     a, b = AZ[0], AZ[1]
-    s = chamfer(_fore(0, a, b), "<Z", 2).cut(_fore(A_W, a + 3, b))
+    s = chamfer(_fore(0, a, b), "<Z", 2).cut(_fore(A_WL, a + 3, b))
     s = s.union(_columns(A_JOIN, a + 2, b, [(41, 0)])).union(_columns(A_LID, a + 2, b, [(31.7, L2)]))
     s = s.union(cyl(2 * A_R1 - 4, a, a + 20, (L2, 0)))
-    s = s.cut(cyl(63.4, a, b, (L2, 0))).cut(cyl(68.4, a, a + 13, (L2, 0)))
+    s = s.cut(cyl(63.4, a, b, (L2, 0))).cut(cyl(68.4, a, a + 11.2, (L2, 0)))
+    s = s.cut(act.cone(34.2, 31.7, a + 11.19, 2.5).translate((L2, 0, 0)))
     for i in range(5):
         s = s.cut(box((-16 + 7 * i, -13 + 7 * i), (-16, 16), (a - 1, a + 4)))
     for p in A_JOIN:
@@ -455,10 +473,10 @@ CUP_SCREWS = [0, 80, 280]
 def tilt_cup():
     """Round cover for the wrist tilt motor."""
     a, z = AZ[0], -129.0
-    s = chamfer(cyl(2 * A_R1, z, a), "<Z", 6).cut(chamfer(cyl(2 * A_R1 - 6, z + 3, a), "<Z", 4.5))
+    s = chamfer(cyl(2 * A_R1, z, a), "<Z", 6).cut(chamfer(cyl(2 * A_R1 - 4.2, z + 2.2, a), "<Z", 5))
     cone = cq.Workplane("XY", origin=(0, 0, a - 13)).circle(35).workplane(offset=3.4).circle(31.7).loft()
     s = s.union(cyl(2 * A_R1 - 2, a - 13, a).cut(cyl(63.4, a - 9.7, a)).cut(cone))
-    s = s.union(cyl(68, a - 9, a + 12.6).cut(cyl(63.4, a - 9, a + 12.6)))
+    s = s.union(cyl(68, a - 9, a + 12.6).edges(">Z").chamfer(1.8).cut(cyl(63.4, a - 9, a + 12.6)))
     for i in range(5):
         s = s.cut(box((-16 + 7 * i, -13 + 7 * i), (-16, 16), (z - 1, z + 4)))
     s = s.cut(box((-35.5, -28), (-7, 7), (z + 8, a + 13)))           # tilt motor lead
@@ -712,11 +730,16 @@ def plug(d=6.35, l=5):
 
 
 def fit_coupon():
-    s = box((0, 104), (0, 78), (0, 9))
+    s = box((0, 104), (0, 78), (0, 9)).union(box((0, 46), (77, 92), (0, 9)))
     s = s.cut(cyl(65 + FIT_BEARING, 2.6, 9, (37, 39))).cut(cyl(58, 0, 9, (37, 39)))
     d = cyl(SHAFT, 0, 9).cut(box((SHAFT_FLAT, 9), (-9, 9), (-1, 10)))
     s = s.cut(d.translate((80, 66, 0)))
     s = s.cut(cyl(PIN_PRESS, 0, 9, (80, 54)))
+    for i, d in enumerate((NEEDLE_PRESS - 0.05, NEEDLE_PRESS, NEEDLE_PRESS + 0.05)):       # one, two, three dots
+        x = 9 + 13.5 * i
+        s = s.cut(cyl(d, 0, 9, (x, 85)))
+        for j in range(i + 1):
+            s = s.cut(cyl(1.4, 8, 9, (x - 2.2 * i / 2 + 2.2 * j, 78.6)))
     s = s.cut(cyl(TAP3, 0, 9, (80, 42))).cut(cyl(M3, 0, 9, (93, 42)))
     s = s.cut(cyl(INSERT3, 0, 9, (80, 29))).cut(cyl(INSERT4, 0, 9, (93, 29)))
     s = s.cut(cyl(MAG, 9 - MAG_H, 9, (80, 14)))

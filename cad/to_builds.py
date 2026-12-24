@@ -101,6 +101,7 @@ def shared():
     P["bearing_6806"] = lambda: act._bearing(act.B06, 0)
     for n in PINS:
         P[f"pin_{n}"] = lambda n=n: act.cyl(5, 0, n)
+    P["needle"] = act.needle
     P["servo"] = servo
     return P
 
@@ -136,7 +137,8 @@ def at(m):
 
 TITLES = {"6810": "Bearing 6810", "6806": "Bearing 6806"}
 BOUGHT = {"motor": ("NEMA 17 motor 17HS4401", "280 g"), "bearing_6810": ("Bearing 6810", "52 g"), "bearing_6806": ("Bearing 6806", "24 g"),
-          "pin_15": ("Steel pin 5x15", None), "pin_20": ("Steel pin 5x20", None), "pin_25": ("Steel pin 5x25", None), "pin_30": ("Steel pin 5x30", None), "servo": ("MG90S servo", "14 g")}
+          "pin_15": ("Steel pin 5x15", None), "pin_20": ("Steel pin 5x20", None), "pin_25": ("Steel pin 5x25", None), "pin_30": ("Steel pin 5x30", None), "servo": ("MG90S servo", "14 g"),
+          "needle": ("Needle bearing HK0509", "2 g")}
 
 
 def part_file(n, key, down, box):
@@ -258,6 +260,8 @@ def main(work):
                 use(p, f"{short}_planet" if short == "wrist" else f"{short}_planet_{i+1}")
                 turn(f"r_{p}", c, p, move(x, y) @ rot([0, 0, 1], 180 / pl + a - a * rg / pl), None,
                      follow(joint, -sgn * rate * rg / pl))
+                for w, h in enumerate(act.needles(size, i)):
+                    use(f"{tag}_needle_{i+1}_{k}_{w}", "needle"); fix(p, f"{tag}_needle_{i+1}_{k}_{w}", move(z=h))
                 n = {"shoulder": "pin_30", "tilt": "pin_20"}.get(tag, "pin_25") if last else "pin_15"
                 use(q, n); fix(c, q, move(x, y, zs[i][3] - 0.1 - int(n[4:])))
     J.append("  // The hub grips the flat of the motor's shaft, which the model leaves standing still.")
