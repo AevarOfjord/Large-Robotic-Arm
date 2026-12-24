@@ -82,6 +82,7 @@ python export.py           # writes stl/, step/ and docs/print-list.csv
 python sizing.py           # weight and payload
 python to_builds.py DIR     # writes the arm as a 3D Builds project
 python load_tests.py DIR    # adds the 29 load tests to that project
+python power.py            # power supply enclosure: checks, STEP and STL (docs/power-supply.md)
 python to_fusion.py DIR     # writes the parts and joints; fusion_build.py saves each part as its own Fusion file and joins them in one assembly
 python render.py           # pictures; on a machine with no screen: xvfb-run -a python render.py
 ```

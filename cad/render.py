@@ -81,7 +81,7 @@ if __name__ == "__main__":
     P = load()
     D = ROOT / "docs"
     reach = dict(base=25, shoulder=25, elbow=75, wrist=35, roll=0)
-    which = sys.argv[1:] or ["arm", "back", "parked", "inside", "gearbox", "test"]
+    which = sys.argv[1:] or ["arm", "back", "parked", "inside", "gearbox", "test", "supply"]
     if "arm" in which:
         scene(posed(P, reach), D / "arm.png", (520, 330, 900), (110, -20, 0), 330)
     if "back" in which:
@@ -110,3 +110,17 @@ if __name__ == "__main__":
         t = trimesh.load(ROOT / "stl" / "0-test-first" / "gear_test.stl")
         t.apply_transform(trimesh.transformations.rotation_matrix(-np.pi / 2, [1, 0, 0]))
         scene([(t.vertices, t.faces, GOLD, 1)], D / "gear-test.png", (0, 900, 500), (0, 5, 0), 92, (1500, 1400))
+    if "supply" in which:
+        import power
+        from meshes import to_trimesh
+
+        def it(s, c, d=(0, 0, 0)):          # the box is drawn with z up, the arm with y up
+            t = to_trimesh(s, 0.05, 0.2)
+            v = t.vertices + np.array(d)
+            return np.c_[v[:, 0], v[:, 2], -v[:, 1]], t.faces, c, 1
+        S, E, C, B = power.sleeve(), power.end(), power.lid(), power.bought()
+        tint = dict(supply=STEEL, inlet="#111111", inlet_tabs=GOLD, dc_socket=STEEL, fuse="#c03030")
+        near = [it(B[k], tint[k]) for k in ("inlet", "dc_socket")]
+        scene([it(S, WHITE), it(E, DARK), it(C, ORANGE), *near], D / "supply.png", (600, 450, 600), (140, 28, 0), 172)
+        scene([it(S, WHITE), it(E, DARK), it(C, ORANGE, (0, 0, 110)), *[it(s, tint[k]) for k, s in B.items()]],
+              D / "supply-inside.png", (600, 700, 450), (150, 60, 0), 165)
