@@ -1,7 +1,8 @@
-"""Runs inside Fusion: builds the assembly from the folder that to_fusion.py wrote.
+"""Runs inside Fusion: saves every part as its own file and joins them in one assembly.
 
-Call the stages in order from a script in Fusion: parts, tree, joints, links.
-Every part is a named component in the folder of the link it belongs to. The files carry the same names as the print files.
+Call the stages in order from a script in Fusion: files (until none are left), then with an empty assembly
+open tree(insert()), joints, links. The part files go in folders by kind. A screw or gear that is used many
+times is one file, inserted many times. Printed parts carry the same names as the print files.
 """
 import json
 import math
@@ -9,6 +10,7 @@ import adsk.core
 import adsk.fusion
 
 D = "/Users/aevar/Developer/Large-Robotic-Arm/fusion/parts"          # the folder that to_fusion.py wrote, as Fusion sees it
+PROJECT = "Large Robotic Arm"
 FOLDERS = ("Printed", "Gearbox", "Hardware", "Electronics")
 
 
@@ -57,32 +59,64 @@ def paint(des, hexa):
     return ap
 
 
-def parts(first, last):
-    """Bring in the files, one component each, named after the file."""
-    des, J = design(), data()
+def shelves():
+    """The folders next to the assembly, by name. Makes the ones that are missing."""
+    home = next(p for p in adsk.core.Application.get().data.dataProjects if p.name == PROJECT).rootFolder
+    have = {f.name: f for f in home.dataFolders}
+    for n in sorted({p["shelf"] for p in data()["parts"].values()}):
+        if n not in have:
+            have[n] = home.dataFolders.add(n)
+    return have
+
+
+def saved(have=None):
+    """Every part file that is already in Fusion: (folder, name) -> file."""
+    have = have or shelves()
+    return {(n, x.name): x for n in {p["shelf"] for p in data()["parts"].values()} for x in have[n].dataFiles}
+
+
+def files(limit=10):
+    """Save each different part as a file of its own. Run it again until it says that none are left."""
     app = adsk.core.Application.get()
-    lib = next(o for o in des.rootComponent.occurrences if o.component.name == "import")
-    names = list(J["parts"])[first:last]
-    for n in names:
-        o = app.importManager.createSTEPImportOptions(f"{D}/{n}.step")
-        o.isViewFit = False
-        c = app.importManager.importToTarget2(o, lib.component).item(0).component
-        p = J["parts"][n]
-        for b in c.bRepBodies:
-            b.name = p["title"]
-            b.appearance = paint(des, p["colour"])
-        c.name = p["title"] if p["title"] not in comps(des) else p["title"] + (" (shaft turned)" if n == "motor_b" else " (wrist roll)")
-        c.description = n
-    return len(names), len(J["parts"])
+    have = shelves()
+    done = saved(have)
+    todo = [(n, p) for n, p in data()["parts"].items() if (p["shelf"], p["title"]) not in done]
+    for n, p in todo[:limit]:
+        doc = app.importManager.importToNewDocument(app.importManager.createSTEPImportOptions(f"{D}/{n}.step"))
+        des = adsk.fusion.Design.cast(doc.products.itemByProductType("DesignProductType"))
+        root = des.rootComponent
+        for o in list(root.occurrences):            # the body belongs to the file itself, not to a part inside it
+            for x in list(o.bRepBodies):
+                x.moveToComponent(root)
+            o.deleteMe()
+        assert root.bRepBodies.count == 1 and root.occurrences.count == 0, n
+        x = root.bRepBodies.item(0)
+        x.name = p["title"]
+        x.appearance = paint(des, p["colour"])
+        doc.saveAs(p["title"], have[p["shelf"]], "", "")
+        doc.close(False)
+    return len(todo) - min(limit, len(todo)), "left"
 
 
-def tree():
-    """Put every part in its place, sorted by link and kind."""
+def insert():
+    """Insert each file once into the open assembly, linked to its file. tree() then places the copies."""
+    root = design().rootComponent
+    I = adsk.core.Matrix3D.create()
+    lib = root.occurrences.addNewComponent(I)
+    lib.component.name = "import"
+    have = saved()
+    by = {}
+    for n, p in data()["parts"].items():
+        by[n] = lib.component.occurrences.addByInsert(have[p["shelf"], p["title"]], I, True).component
+    return by
+
+
+def tree(by):
+    """Put every part in its place, sorted by link and kind. `by` is what insert() returned."""
     des, J = design(), data()
     root = des.rootComponent
     I = adsk.core.Matrix3D.create()
     lib = next(o for o in root.occurrences if o.component.name == "import")
-    by = {o.component.description: o.component for o in lib.component.occurrences}
     assert set(by) >= set(J["parts"]), set(J["parts"]) - set(by)
     link, sub, carriers = {}, {}, {}
     for g, t in J["joints"]["titles"].items():

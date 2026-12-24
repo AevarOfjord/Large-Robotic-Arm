@@ -2,7 +2,7 @@
 
 Nothing here has been built yet. In the CAD model, every screw was checked for grip, seat and room for a straight driver, and every part was slid into place in this order without hitting anything. Real prints vary, so still try each step dry before you tighten or glue.
 
-Open `Large Robotic Arm` in Fusion while you build. Parts have the same names there as the print files, and you can hide covers to see where each screw goes.
+Open `Large Robotic Arm` in Fusion while you build. Parts have the same names there as the print files, and you can hide covers to see where each screw goes. Each part is its own Fusion file, in the folders 3D print, Bearings, Electronics, Hardware and Motors. If you change and save one, open the assembly and choose Get Latest to update every copy. The STL files do not follow, so export the part again before printing it.
 
 ## 1. Print the two test pieces
 

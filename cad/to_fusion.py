@@ -25,12 +25,27 @@ TITLE = {"base": "Base", "turret": "Turret", "upper": "Upper arm", "fore": "Fore
 SIZES = {"base": MEDIUM, "shoulder": LARGE, "elbow": MEDIUM, "tilt": SMALL}
 SHORT = {"base": "medium", "shoulder": "shoulder", "elbow": "medium", "tilt": "wrist"}
 METAL, BRASS, BLACK = "#b8bec6", "#c9a24a", "#30343b"
-STATIC_BOUGHT = {"motor": "NEMA 17 motor 17HS4401", "bearing_6810": "Bearing 6810, 50x65x7", "bearing_6806": "Bearing 6806, 30x42x7",
+STATIC_BOUGHT = {"motor": "NEMA 17 motor 17HS4401", "motor_b": "NEMA 17 motor 17HS4401 (shaft turned)", "bearing_6810": "Bearing 6810, 50x65x7", "bearing_6806": "Bearing 6806, 30x42x7",
                  "pin_15": "Steel dowel pin 5x15", "pin_20": "Steel dowel pin 5x20", "pin_25": "Steel dowel pin 5x25", "pin_30": "Steel dowel pin 5x30",
                  "needle": "Needle bearing HK0509, 5x9x9"}
 
 
+def shelf(file, title):
+    """The Fusion folder that a part's own file goes in."""
+    if "motor" in file and "NEMA" in title:
+        return "Motors"
+    if "bearing" in title.lower() and "Bearing" in title or title.startswith("Needle bearing"):
+        return "Bearings"
+    if any(w in title for w in ("sensor", "servo", "Controller", "fan", "converter", "stop button", "Stop button", "socket", "switch")):
+        return "Electronics"
+    if title[0] == "M" or title.startswith(("Steel", "Magnet")):
+        return "Hardware"
+    return "3D print"
+
+
 def item_file(i):
+    if i.kind == "pin":
+        return f"pin_{i.length:g}"
     return re.sub(r"[^a-z0-9]+", "_", i.label.lower()).strip("_") if i.kind != "plug" else {(6.35, 5): "plug_large", (6.35, 3): "plug_wrist", (7.35, 5): "plug_small"}[i.data["d"], i.data["l"]]
 
 
@@ -48,7 +63,7 @@ def build_list():
     parts, places = {}, []
 
     def put(file, title, col, group, m, inst=None, folder=None):
-        parts.setdefault(file, dict(title=title, colour=col))
+        parts.setdefault(file, dict(title=title, colour=col, shelf=shelf(file, title)))
         places.append(dict(file=file, group=group, inst=inst or file, m=(W @ m).tolist(), folder=folder))
     moving = {"jaw_a", "jaw_b", "grip_pinion"}
     for n, (g, f, key, r) in singles().items():
@@ -64,6 +79,9 @@ def build_list():
             put(key, key, colour(n), None if n in moving else g, F[g], n, "Printed")
     seen = {}
     for i in hw.items():
+        if i.name == "nose_bearing":        # the same bearing as in the wrist gearbox
+            put("bearing_6806", STATIC_BOUGHT["bearing_6806"], METAL, "wrist", F["wrist"] @ move(35.4) @ rot([0, 1, 0], 90), i.name, "Hardware")
+            continue
         seen.setdefault(item_file(i), i)
         title = i.label if i.kind != "plug" else item_file(i)
         if title.startswith("("):
@@ -92,7 +110,7 @@ def build_list():
         assert sun_turn % 360 in (0, 270)
         mfile = "motor" if sun_turn % 360 == 0 else "motor_b"      # the same motor with its shaft turned to suit
         hardware = lambda *a, inst: put(*a, inst, "Gearbox")
-        put(mfile, STATIC_BOUGHT["motor"], "#30343b", own, o, f"{tag}_motor", "Gearbox")
+        put(mfile, STATIC_BOUGHT[mfile], "#30343b", own, o, f"{tag}_motor", "Gearbox")
         bf = "bearing_6810" if big else "bearing_6806"
         put(bf, STATIC_BOUGHT[bf], METAL, own, o @ move(z=b1), f"{tag}_bearing_a", "Gearbox")
         put(bf, STATIC_BOUGHT[bf], METAL, own, o @ move(z=b2), f"{tag}_bearing_b", "Gearbox")
@@ -127,7 +145,8 @@ def build_list():
                 n = {"shoulder": "pin_30", "tilt": "pin_20"}.get(tag, "pin_25") if last else "pin_15"
                 # pins of a floating carrier travel with it
                 put(n, STATIC_BOUGHT[n], METAL, holder if last else f"with:{ci}", o @ move(x, y, zs[i][3] - 0.1 - int(n[4:])), f"{tag}_pin_{i + 1}_{k + 1}", "Gearbox")
-    put("motor_b2", STATIC_BOUGHT["motor"], "#30343b", "wrist", F["wrist"], "roll_motor", "Hardware")
+    m = F["wrist"] @ move(20) @ rot([1, 0, 0], asm.ROLL_PLUG) @ rot([0, 1, 0], 90) @ rot([0, 0, 1], 90)
+    put("motor_b", STATIC_BOUGHT["motor_b"], "#30343b", "wrist", m, "roll_motor", "Hardware")
     ax = lambda g, m: (W @ F[g] @ m).tolist()
     main = [dict(name="base", a="base", b="turret", at=ax("base", UP), limit=arm.LIMITS["base"], sense=1),
             dict(name="shoulder", a="turret", b="upper", at=ax("turret", np.eye(4)), limit=arm.LIMITS["shoulder"], sense=-1),
@@ -148,8 +167,8 @@ def write(job):
         s = hw.shape(seen[name])
     elif name == "motor_b":
         s = act.motor(270)
-    elif name == "motor_b2":
-        s = asm.place_names()["roll_motor"][1]()
+    elif name.startswith("pin_"):
+        s = act.cyl(5, 0, int(name[4:])).faces("<Z or >Z").edges().chamfer(0.4)
     elif name in shared():
         s = shared()[name]()
     else:
